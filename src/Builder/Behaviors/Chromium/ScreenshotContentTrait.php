@@ -20,14 +20,17 @@ trait ScreenshotContentTrait
     /**
      * @param string               $template #Template
      * @param array<string, mixed> $context
+     * @param bool                 $lazy     When true, the template is only rendered when the HTTP request is sent,
+     *                                       streaming the HTML chunk by chunk to keep memory usage minimal. Rendering
+     *                                       errors are then thrown during the request instead of when calling this method.
      *
      * @throws PartRenderingException if the template could not be rendered
      *
      * @example content('content.html.twig', ['my_var' => 'value'])
      */
-    public function content(string $template, array $context = []): self
+    public function content(string $template, array $context = [], bool $lazy = false): self
     {
-        return $this->withRenderedPart(Part::Body, $template, $context);
+        return $this->withRenderedPart(Part::Body, $template, $context, $lazy);
     }
 
     /**

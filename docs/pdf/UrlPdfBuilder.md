@@ -142,10 +142,10 @@ class YourController
 - [content](#contentstring-template-array-context)
 - [contentFile](#contentfilestring-path)
 - [contentRaw](#contentrawstring-html)
-- [footer](#footerstring-template-array-context)
+- [footer](#footerstring-template-array-context-bool-lazy)
 - [footerFile](#footerfilestring-path)
 - [footerRaw](#footerrawstring-html)
-- [header](#headerstring-template-array-context)
+- [header](#headerstring-template-array-context-bool-lazy)
 - [headerFile](#headerfilestring-path)
 - [headerRaw](#headerrawstring-html)
 - [emulatedMediaFeatures](#emulatedmediafeaturesarray-emulatedmediafeatures)
@@ -1109,7 +1109,7 @@ The HTML file to convert into PDF.<br /><br />As assets files, by default the HT
 
 The raw html string to convert into PDF.<br /><br />Warning: Assets (css, images, etc...) cannot be parsed and loaded dynamically.<br />Assets can still be loaded using https://gotenberg.dev/docs/8.x/convert-with-chromium/convert-html-to-pdf#assets.<br />
 
-### footer(string \$template, array \$context)
+### footer(string \$template, array \$context, bool \$lazy)
 > [!TIP]
 > See: [https://gotenberg.dev/docs/8.x/convert-with-chromium/convert-html-to-pdf#header--footer](https://gotenberg.dev/docs/8.x/convert-with-chromium/convert-html-to-pdf#header--footer)
 
@@ -1152,7 +1152,7 @@ return $gotenberg
 ;
 ```
 
-### header(string \$template, array \$context)
+### header(string \$template, array \$context, bool \$lazy)
 > [!TIP]
 > See: [https://gotenberg.dev/docs/8.x/convert-with-chromium/convert-html-to-pdf#header--footer](https://gotenberg.dev/docs/8.x/convert-with-chromium/convert-html-to-pdf#header--footer)
 

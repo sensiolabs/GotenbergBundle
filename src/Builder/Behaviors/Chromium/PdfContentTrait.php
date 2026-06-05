@@ -20,14 +20,17 @@ trait PdfContentTrait
     /**
      * @param string               $template #Template
      * @param array<string, mixed> $context
+     * @param bool                 $lazy     When true, the template is only rendered when the HTTP request is sent,
+     *                                       streaming the HTML chunk by chunk to keep memory usage minimal. Rendering
+     *                                       errors are then thrown during the request instead of when calling this method.
      *
      * @throws PartRenderingException if the template could not be rendered
      *
      * @example content('content.html.twig', ['my_var' => 'value'])
      */
-    public function content(string $template, array $context = []): self
+    public function content(string $template, array $context = [], bool $lazy = false): self
     {
-        return $this->withRenderedPart(Part::Body, $template, $context);
+        return $this->withRenderedPart(Part::Body, $template, $context, $lazy);
     }
 
     /**
@@ -65,6 +68,9 @@ trait PdfContentTrait
     /**
      * @param string               $template #Template
      * @param array<string, mixed> $context
+     * @param bool                 $lazy     When true, the template is only rendered when the HTTP request is sent,
+     *                                       streaming the HTML chunk by chunk to keep memory usage minimal. Rendering
+     *                                       errors are then thrown during the request instead of when calling this method.
      *
      * @throws PartRenderingException if the template could not be rendered
      *
@@ -76,9 +82,9 @@ trait PdfContentTrait
         new ScalarNodeBuilder('template', required: true, restrictTo: 'string'),
         new ArrayNodeBuilder('context', normalizeKeys: false, prototype: 'variable'),
     ]))]
-    public function header(string $template, array $context = []): static
+    public function header(string $template, array $context = [], bool $lazy = false): static
     {
-        return $this->withRenderedPart(Part::Header, $template, $context);
+        return $this->withRenderedPart(Part::Header, $template, $context, $lazy);
     }
 
     /**
@@ -99,6 +105,9 @@ trait PdfContentTrait
     /**
      * @param string               $template #Template
      * @param array<string, mixed> $context
+     * @param bool                 $lazy     When true, the template is only rendered when the HTTP request is sent,
+     *                                       streaming the HTML chunk by chunk to keep memory usage minimal. Rendering
+     *                                       errors are then thrown during the request instead of when calling this method.
      *
      * @throws PartRenderingException if the template could not be rendered
      *
@@ -110,9 +119,9 @@ trait PdfContentTrait
         new ScalarNodeBuilder('template', required: true, restrictTo: 'string'),
         new ArrayNodeBuilder('context', normalizeKeys: false, prototype: 'variable'),
     ]))]
-    public function footer(string $template, array $context = []): static
+    public function footer(string $template, array $context = [], bool $lazy = false): static
     {
-        return $this->withRenderedPart(Part::Footer, $template, $context);
+        return $this->withRenderedPart(Part::Footer, $template, $context, $lazy);
     }
 
     /**

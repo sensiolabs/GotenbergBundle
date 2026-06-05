@@ -109,7 +109,7 @@ class YourController
 - [waitDelay](#waitdelaystring-delay)
 - [waitForExpression](#waitforexpressionstring-expression)
 - [waitForSelector](#waitforselectorstring-selector)
-- [content](#contentstring-template-array-context)
+- [content](#contentstring-template-array-context-bool-lazy)
 - [contentFile](#contentfilestring-path)
 - [contentRaw](#contentrawstring-html)
 - [footer](#footerstring-template-array-context)
@@ -535,7 +535,7 @@ return $gotenberg
 ```
 
 
-### content(string \$template, array \$context)
+### content(string \$template, array \$context, bool \$lazy)
 ```php
 return $gotenberg
     // Your builder call as ->html() and the rest of your configuration code
