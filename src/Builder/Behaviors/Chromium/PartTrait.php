@@ -2,6 +2,7 @@
 
 namespace Sensiolabs\GotenbergBundle\Builder\Behaviors\Chromium;
 
+use Sensiolabs\GotenbergBundle\Builder\Attributes\WithConfigurationNode;
 use Sensiolabs\GotenbergBundle\Builder\Behaviors\Dependencies\AssetBaseDirFormatterAwareTrait;
 use Sensiolabs\GotenbergBundle\Builder\Behaviors\Dependencies\TwigAwareTrait;
 use Sensiolabs\GotenbergBundle\Builder\BodyBag;
@@ -9,6 +10,7 @@ use Sensiolabs\GotenbergBundle\Builder\ValueObject\RenderedPart;
 use Sensiolabs\GotenbergBundle\Builder\ValueObject\StreamedPart;
 use Sensiolabs\GotenbergBundle\Enumeration\Part;
 use Sensiolabs\GotenbergBundle\Exception\PartRenderingException;
+use Sensiolabs\GotenbergBundle\NodeBuilder\BooleanNodeBuilder;
 use Sensiolabs\GotenbergBundle\Twig\GotenbergRuntime;
 
 /**
@@ -21,7 +23,23 @@ trait PartTrait
     use AssetBaseDirFormatterAwareTrait;
     use TwigAwareTrait;
 
+    private bool $lazy = false;
+
     abstract protected function getBodyBag(): BodyBag;
+
+    /**
+     * Only render templates when the HTTP request is sent, streaming the HTML chunk by chunk to keep memory usage
+     * minimal. Rendering errors are then thrown during the request instead of when calling this method.
+     *
+     * @example lazy()
+     */
+    #[WithConfigurationNode(new BooleanNodeBuilder('lazy'))]
+    public function lazy(bool $lazy = true): static
+    {
+        $this->lazy = $lazy;
+
+        return $this;
+    }
 
     /**
      * @param string               $template #Template
@@ -29,7 +47,7 @@ trait PartTrait
      *
      * @throws PartRenderingException if the template could not be rendered
      */
-    protected function withRenderedPart(Part $part, string $template, array $context = [], bool $lazy = false): static
+    protected function withRenderedPart(Part $part, string $template, array $context = []): static
     {
         $twig = $this->getTwig();
         $context['_builder'] = $this;
@@ -40,8 +58,8 @@ trait PartTrait
             throw new PartRenderingException(\sprintf('Could not render template "%s" into PDF part "%s". %s', $template, $part->value, $t->getMessage()), previous: $t);
         }
 
-        // Rendering is deferred until the request body is sent so the HTML is streamed chunk
-        // by chunk to Gotenberg instead of being buffered in memory.
+        // Rendering is deferred until the request body is sent, so the HTML is streamed chunk by chunk to Gotenberg
+        // instead of being buffered in memory.
         $renderer = function () use ($twig, $loadedTemplate, $template, $part, $context): \Generator {
             $twig->getRuntime(GotenbergRuntime::class)->setBuilder($this);
             try {
@@ -53,7 +71,7 @@ trait PartTrait
             }
         };
 
-        if (!$lazy) {
+        if (false === $this->lazy) {
             $html = '';
             foreach ($renderer() as $chunk) {
                 $html .= $chunk;
