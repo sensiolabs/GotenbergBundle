@@ -10,6 +10,7 @@ use Sensiolabs\GotenbergBundle\Builder\Behaviors\Dependencies\LoggerAwareTrait;
 use Sensiolabs\GotenbergBundle\Builder\Result\GotenbergAsyncResult;
 use Sensiolabs\GotenbergBundle\Builder\Result\GotenbergFileResult;
 use Sensiolabs\GotenbergBundle\Builder\Util\NormalizerFactory;
+use Sensiolabs\GotenbergBundle\Builder\ValueObject\StreamedPart;
 use Sensiolabs\GotenbergBundle\Client\GotenbergClientInterface;
 use Sensiolabs\GotenbergBundle\Exception\InvalidNormalizerException;
 use Sensiolabs\GotenbergBundle\Exception\LogicException;
@@ -196,7 +197,7 @@ abstract class AbstractBuilder implements BuilderAsyncInterface, BuilderFileInte
         $logger = $this->getLogger();
 
         return new Payload(
-            iterator_to_array($this->normalizePayloadBody($bodyNormalizers, $version, $logger), false),
+            $this->createPayloadBodyFactory($bodyNormalizers, $version, $logger),
             array_merge(...iterator_to_array($this->normalizePayloadHeaders($headerNormalizers, $version, $logger), false)),
         );
     }
@@ -204,19 +205,33 @@ abstract class AbstractBuilder implements BuilderAsyncInterface, BuilderFileInte
     /**
      * @param array<string, false|(\Closure(string, mixed, Version, LoggerInterface|null): list<array<string, string>>)> $normalizers
      *
-     * @return \Generator<int, array<string, string>>
+     * @return \Closure(): \Generator<int, array<string, string>>
      */
-    private function normalizePayloadBody(array $normalizers, Version $version, LoggerInterface|null $logger): \Generator
+    private function createPayloadBodyFactory(array $normalizers, Version $version, LoggerInterface|null $logger): \Closure
     {
-        foreach ($this->getBodyBag()->all() as $key => $value) {
-            $normalizer = $normalizers[$key] ?? NormalizerFactory::noop();
+        $normalize = function (bool $streamed) use ($normalizers, $version, $logger): \Generator {
+            foreach ($this->getBodyBag()->all() as $key => $value) {
+                if (($value instanceof StreamedPart) !== $streamed) {
+                    continue;
+                }
 
-            if (!\is_callable($normalizer)) {
-                throw new InvalidNormalizerException(\sprintf('Normalizer "%s" is not a valid callable function.', $key));
+                $normalizer = $normalizers[$key] ?? NormalizerFactory::noop();
+
+                if (!\is_callable($normalizer)) {
+                    throw new InvalidNormalizerException(\sprintf('Normalizer "%s" is not a valid callable function.', $key));
+                }
+
+                yield from $normalizer($key, $value, $version, $logger);
             }
+        };
 
-            yield from $normalizer($key, $value, $version, $logger);
-        }
+        // Streamed parts are sent first. Rendering them may register extra fields - assets referenced from a Twig
+        // template, typically - and the body bag is only read back for the remaining fields once every streamed
+        // part has been written to the wire.
+        return static function () use ($normalize): \Generator {
+            yield from $normalize(true);
+            yield from $normalize(false);
+        };
     }
 
     /**
