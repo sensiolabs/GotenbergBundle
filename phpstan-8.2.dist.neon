@@ -1,0 +1,3 @@
+# Same ignores as on Symfony 8.1.
+includes:
+	- phpstan-8.1.dist.neon

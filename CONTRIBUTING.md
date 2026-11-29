@@ -76,6 +76,12 @@ $ dagger call matrix
 
 $ # Run all tests available with all supported version of both PHP and Symfony
 $ dagger --progress=logs call tests-matrix all
+
+$ # Show the same matrix with a single PHP version per Symfony version, as the PHPStan job of the CI uses it
+$ dagger call matrix --lowest-php-only
+
+$ # Run PHPStan on it
+$ dagger --progress=logs call tests-matrix --lowest-php-only phpstan
 ```
 
 About the list of flags available (`dagger call test --help` or `dagger call tests-matrix --help`) :
@@ -85,6 +91,7 @@ About the list of flags available (`dagger call test --help` or `dagger call tes
 | `--symfony-version`   | Can be any SemVer compatible value (eg : `6.4.*`, `^6.4`, ...). Defaults to the latest stable version.                                                               |
 | `--minimum-stability` | Can be any valid value from [official minimum stability values](https://getcomposer.org/doc/04-schema.md#minimum-stability)                                          |
 | `--php-version`       | Can be any tag from the [official PHP Docker image](https://github.com/docker-library/docs/blob/master/php/README.md#supported-tags-and-respective-dockerfile-links) |
+| `--lowest-php-only`   | `matrix` and `tests-matrix` only: keeps a single row per Symfony version, on its lowest PHP version.                                                                 |
 
 Here is the list of all `dagger call` functions you can do :
 

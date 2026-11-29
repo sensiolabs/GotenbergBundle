@@ -136,7 +136,8 @@ class ValidateUrlDoc
 
         if (\array_key_exists('fragment', $parsedUrl)) {
             $fragment = $parsedUrl['fragment'];
-            if ($crawler->filter('#'.$fragment)->count() > 0 || $crawler->filter('a[name="'.$fragment.'"]')->count() > 0) {
+            // An attribute selector, as "#section-7.6.1" is not a valid CSS id selector.
+            if ($crawler->filter('[id="'.$fragment.'"]')->count() > 0 || $crawler->filter('a[name="'.$fragment.'"]')->count() > 0) {
                 return null;
             }
 

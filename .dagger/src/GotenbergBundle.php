@@ -124,7 +124,7 @@ class GotenbergBundle
      *
      * @return list<array{name: string, symfony-version: string, php: string, minimum-stability: string, allow-failure: bool}>
      */
-    private function getMatrix(Directory $source): array
+    private function getMatrix(Directory $source, bool $lowestPhpOnly = false): array
     {
         $symfony = $this->fetchJson('https://symfony.com/releases.json');
 
@@ -160,6 +160,11 @@ class GotenbergBundle
                     'minimum-stability' => $isNext ? 'dev' : 'stable',
                     'allow-failure' => $isNext,
                 ];
+
+                // $phpVersions is sorted from the lowest to the highest version.
+                if ($lowestPhpOnly) {
+                    break;
+                }
             }
         }
 
@@ -240,8 +245,10 @@ class GotenbergBundle
             './vendor/',
         )]
         Directory $source,
+        #[Doc('Keep a single row per Symfony version, on its lowest PHP version.')]
+        bool $lowestPhpOnly = false,
     ): string {
-        return json_encode($this->getMatrix($source), \JSON_THROW_ON_ERROR);
+        return json_encode($this->getMatrix($source, $lowestPhpOnly), \JSON_THROW_ON_ERROR);
     }
 
     #[DaggerFunction]
@@ -335,10 +342,12 @@ class GotenbergBundle
             './vendor/',
         )]
         Directory $source,
+        #[Doc('Keep a single row per Symfony version, on its lowest PHP version.')]
+        bool $lowestPhpOnly = false,
     ): array {
         $tests = [];
 
-        foreach ($this->getMatrix($source) as $row) {
+        foreach ($this->getMatrix($source, $lowestPhpOnly) as $row) {
             $tests[] = async(fn () => $this->test($source, $row['php'], $row['symfony-version'], $row['minimum-stability']));
         }
 
