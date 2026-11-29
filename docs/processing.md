@@ -27,6 +27,18 @@ $result = $gotenbergFileResult->process(); // `$result` depends on the Processor
 $result = $gotenbergFileResult->stream(); // `$result` is a `Symfony\Component\HttpFoundation\StreamedResponse`
 ```
 
+> [!NOTE]
+> `stream()` copies the headers of the Gotenberg response to the `StreamedResponse`, except:
+> * the hop-by-hop headers, which only concern the connection between Gotenberg (or a proxy in front of it)
+>   and your application: `Connection`, `Keep-Alive`, `Proxy-Authenticate`, `Proxy-Authorization`,
+>   `Proxy-Connection`, `TE`, `Trailer`, `Transfer-Encoding`, `Upgrade`, and any header named in the
+>   `Connection` value (see [RFC 9110 §7.6.1](https://www.rfc-editor.org/rfc/rfc9110#section-7.6.1));
+> * `Content-Encoding` and `Content-Length`, which describe the body as received: the HttpClient may have
+>   decompressed it (e.g. when a reverse proxy gzips Gotenberg's response), so they would no longer match.
+>
+> `Content-Disposition` is rebuilt from the file name and disposition, and `X-Accel-Buffering: no` is added.
+> Use `getHeaders()` if you need the headers exactly as Gotenberg sent them.
+
 Here is the list of existing Processors :
 
 ### `Sensiolabs\GotenbergBundle\Processor\FileProcessor`
@@ -334,4 +346,66 @@ class CustomProcessor implements ProcessorInterface
         // rest of your code
     }
 }
+```
+
+### Decorating an existing processor
+
+Sometimes you want to extend an existing processor without reimplementing its chunk handling logic.
+For example, you may want to add logging, metrics, or post-processing around `FileProcessor`.
+You can create a decorator that wraps another processor by calling its generator, forwarding each chunk,
+and transforming the result.
+
+The pattern is the same as in `ChainProcessor` and `FileProcessor`: call the inner processor to get its generator,
+forward each chunk with `send()`, and retrieve the return value with `getReturn()`.
+
+```php
+use Psr\Log\LoggerInterface;
+use Sensiolabs\GotenbergBundle\Processor\FileProcessor;
+use Sensiolabs\GotenbergBundle\Processor\ProcessorInterface;
+use SplFileInfo;
+
+/**
+ * @implements ProcessorInterface<SplFileInfo>
+ */
+final class LoggingFileProcessor implements ProcessorInterface
+{
+    public function __construct(
+        private readonly FileProcessor $inner,
+        private readonly LoggerInterface $logger,
+    ) {}
+
+    public function __invoke(string|null $fileName): \Generator
+    {
+        $generator = ($this->inner)($fileName);
+
+        do {
+            $chunk = yield;
+            $this->logger->debug('Processing chunk of size {size}', ['size' => strlen($chunk->getContent())]);
+            $generator->send($chunk);
+        } while (!$chunk->isLast());
+
+        $result = $generator->getReturn();
+        $this->logger->info('File saved to {path}', ['path' => $result->getPathname()]);
+
+        return $result;
+    }
+}
+```
+
+Use the decorator by passing it directly to the builder:
+
+```php
+use Sensiolabs\GotenbergBundle\Processor\FileProcessor;
+use Symfony\Component\Filesystem\Filesystem;
+
+return $gotenbergPdf->html()
+    // ...
+    ->fileName('my_pdf')
+    ->processor(new LoggingFileProcessor(
+        new FileProcessor(new Filesystem(), $pdfStorage, $logger),
+        $logger,
+    ))
+    ->generate()
+    ->process()
+;
 ```
