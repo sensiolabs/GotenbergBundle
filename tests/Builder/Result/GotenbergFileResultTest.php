@@ -4,14 +4,18 @@ declare(strict_types=1);
 
 namespace Sensiolabs\GotenbergBundle\Tests\Builder\Result;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Sensiolabs\GotenbergBundle\Builder\Result\GotenbergFileResult;
+use Sensiolabs\GotenbergBundle\Exception\ClientException;
 use Sensiolabs\GotenbergBundle\Exception\ProcessorException;
 use Sensiolabs\GotenbergBundle\Processor\InMemoryProcessor;
 use Sensiolabs\GotenbergBundle\Processor\ProcessorInterface;
+use Symfony\Component\HttpClient\Exception\TransportException;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\HttpFoundation\HeaderUtils;
+use Symfony\Contracts\HttpClient\Exception\HttpExceptionInterface;
 use Symfony\Contracts\HttpClient\ResponseStreamInterface;
 
 class GotenbergFileResultTest extends TestCase
@@ -204,5 +208,97 @@ class GotenbergFileResultTest extends TestCase
         self::expectException(ProcessorException::class);
         self::expectExceptionMessage('Already processed query.');
         $fileResult->setDisposition(HeaderUtils::DISPOSITION_ATTACHMENT);
+    }
+
+    public function testClientExceptionContainsGotenbergErrorMessage(): void
+    {
+        $fileResult = $this->getFailingGotenbergFileResult(new MockResponse('Invalid HTTP status code from the main page: 404: Not Found', [
+            'http_code' => 409,
+            'response_headers' => ['content-type' => 'text/plain; charset=UTF-8'],
+        ]));
+
+        try {
+            $fileResult->process();
+            self::fail('A ClientException should have been thrown.');
+        } catch (ClientException $e) {
+            self::assertSame('HTTP 409 returned for "https://example.com/forms/chromium/convert/url": Invalid HTTP status code from the main page: 404: Not Found', $e->getMessage());
+            self::assertSame(409, $e->getCode());
+            self::assertInstanceOf(HttpExceptionInterface::class, $e->getPrevious());
+        }
+    }
+
+    public function testClientExceptionKeepsHttpClientMessageForGenericGotenbergError(): void
+    {
+        $fileResult = $this->getFailingGotenbergFileResult(new MockResponse('Internal Server Error', [
+            'http_code' => 500,
+            'response_headers' => ['content-type' => 'text/plain; charset=UTF-8'],
+        ]));
+
+        self::expectException(ClientException::class);
+        self::expectExceptionCode(500);
+        self::expectExceptionMessage('HTTP 500 returned for "https://example.com/forms/chromium/convert/url": Internal Server Error');
+        $fileResult->process();
+    }
+
+    public function testClientExceptionIgnoresNonPlainTextBody(): void
+    {
+        $fileResult = $this->getFailingGotenbergFileResult(new MockResponse('<html><body><h1>502 Bad Gateway</h1></body></html>', [
+            'http_code' => 502,
+            'response_headers' => ['content-type' => 'text/html'],
+        ]));
+
+        self::expectException(ClientException::class);
+        self::expectExceptionCode(502);
+        self::expectExceptionMessageMatches('/^HTTP 502 returned for "[^"]+"\.$/');
+        $fileResult->process();
+    }
+
+    public function testClientExceptionIsThrownWhenErrorBodyCannotBeRead(): void
+    {
+        $body = (static function (): \Generator {
+            yield 'Invalid HTTP status';
+            throw new TransportException('Connection closed.');
+        })();
+
+        $fileResult = $this->getFailingGotenbergFileResult(new MockResponse($body, [
+            'http_code' => 409,
+            'response_headers' => ['content-type' => 'text/plain; charset=UTF-8'],
+        ]));
+
+        self::expectException(ClientException::class);
+        self::expectExceptionCode(409);
+        self::expectExceptionMessage('HTTP 409 returned for "https://example.com/forms/chromium/convert/url".');
+        $fileResult->process();
+    }
+
+    #[DataProvider('provideGotenbergErrorMessages')]
+    public function testClientExceptionCapsGotenbergErrorMessage(string $body, string $expected): void
+    {
+        $fileResult = $this->getFailingGotenbergFileResult(new MockResponse($body, [
+            'http_code' => 409,
+            'response_headers' => ['content-type' => 'text/plain; charset=UTF-8'],
+        ]));
+
+        self::expectException(ClientException::class);
+        self::expectExceptionMessageMatches('/^HTTP 409 returned for "[^"]+": '.preg_quote($expected, '/').'$/');
+        $fileResult->process();
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function provideGotenbergErrorMessages(): iterable
+    {
+        yield 'at the limit' => [str_repeat('a', 4096), str_repeat('a', 4096)];
+        yield 'over the limit' => [str_repeat('a', 4097), str_repeat('a', 4096).'…'];
+        yield 'multi-byte character on the limit' => [str_repeat('a', 4095).'éb', str_repeat('a', 4095).'…'];
+    }
+
+    private function getFailingGotenbergFileResult(MockResponse $mockResponse): GotenbergFileResult
+    {
+        $client = new MockHttpClient([$mockResponse]);
+        $stream = $client->stream($client->request('POST', '/forms/chromium/convert/url'));
+
+        return new GotenbergFileResult($stream, new InMemoryProcessor(), HeaderUtils::DISPOSITION_ATTACHMENT);
     }
 }

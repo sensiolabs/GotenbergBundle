@@ -96,6 +96,16 @@ sent to Gotenberg is unchanged. All of them will be removed in 2.0.
   + $response->headers->set('X-Foo', $result->getHeaders()['x-foo'][0]);
   ```
 
+* `ClientException` now carries Gotenberg's explanation: when Gotenberg answers with an error and a
+  `text/plain` body, the body is appended to the HttpClient message, up to 4096 bytes. The code and the
+  previous exception are unchanged. Gotenberg may quote submitted values in that body (an invalid
+  `cookies` or `extraHttpHeaders` field is echoed in full), so do not display this message to end users.
+
+  ```diff
+  - HTTP/1.1 409 Conflict returned for "http://gotenberg:3000/forms/chromium/convert/url".
+  + HTTP/1.1 409 Conflict returned for "http://gotenberg:3000/forms/chromium/convert/url": Invalid HTTP status code from the main page: 404: Not Found
+  ```
+
 ## Dependency Changes
 
 * Added `symfony/deprecation-contracts` to trigger the deprecations above.
