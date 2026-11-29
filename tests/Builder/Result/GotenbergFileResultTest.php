@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sensiolabs\GotenbergBundle\Tests\Builder\Result;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Sensiolabs\GotenbergBundle\Builder\Result\GotenbergFileResult;
 use Sensiolabs\GotenbergBundle\Exception\ClientException;
@@ -268,6 +269,29 @@ class GotenbergFileResultTest extends TestCase
         self::expectExceptionCode(409);
         self::expectExceptionMessage('HTTP 409 returned for "https://example.com/forms/chromium/convert/url".');
         $fileResult->process();
+    }
+
+    #[DataProvider('provideGotenbergErrorMessages')]
+    public function testClientExceptionCapsGotenbergErrorMessage(string $body, string $expected): void
+    {
+        $fileResult = $this->getFailingGotenbergFileResult(new MockResponse($body, [
+            'http_code' => 409,
+            'response_headers' => ['content-type' => 'text/plain; charset=UTF-8'],
+        ]));
+
+        self::expectException(ClientException::class);
+        self::expectExceptionMessageMatches('/^HTTP 409 returned for "[^"]+": '.preg_quote($expected, '/').'$/');
+        $fileResult->process();
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function provideGotenbergErrorMessages(): iterable
+    {
+        yield 'at the limit' => [str_repeat('a', 4096), str_repeat('a', 4096)];
+        yield 'over the limit' => [str_repeat('a', 4097), str_repeat('a', 4096).'…'];
+        yield 'multi-byte character on the limit' => [str_repeat('a', 4095).'éb', str_repeat('a', 4095).'…'];
     }
 
     private function getFailingGotenbergFileResult(MockResponse $mockResponse): GotenbergFileResult

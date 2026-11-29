@@ -9,6 +9,8 @@ use Symfony\Contracts\HttpClient\ResponseInterface;
 
 abstract class AbstractGotenbergResult
 {
+    private const ERROR_BODY_MAX_LENGTH = 4096;
+
     private int $statusCode;
 
     /**
@@ -78,14 +80,22 @@ abstract class AbstractGotenbergResult
 
         try {
             $response = $exception->getResponse();
-            $contentType = $response->getHeaders(false)['content-type'][0] ?? '';
+            if (!str_starts_with(strtolower($response->getHeaders(false)['content-type'][0] ?? ''), 'text/plain')) {
+                return $message;
+            }
+
             $content = trim($response->getContent(false));
         } catch (ExceptionInterface) {
             return $message;
         }
 
-        if ('' === $content || !str_starts_with(strtolower($contentType), 'text/plain')) {
+        if ('' === $content) {
             return $message;
+        }
+
+        if (\strlen($content) > self::ERROR_BODY_MAX_LENGTH) {
+            // Never end on a split multi-byte character.
+            $content = preg_replace('/[\xC0-\xFF][\x80-\xBF]{0,2}$/', '', substr($content, 0, self::ERROR_BODY_MAX_LENGTH)).'…';
         }
 
         return rtrim($message, '.').': '.$content;
