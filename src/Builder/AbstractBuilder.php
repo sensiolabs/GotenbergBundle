@@ -196,10 +196,23 @@ abstract class AbstractBuilder implements BuilderAsyncInterface, BuilderFileInte
         $version = $this->getVersion();
         $logger = $this->getLogger();
 
+        $bodyFactory = $this->createPayloadBodyFactory($bodyNormalizers, $version, $logger);
+
         return new Payload(
-            $this->createPayloadBodyFactory($bodyNormalizers, $version, $logger),
+            $this->hasStreamedPart() ? $bodyFactory : iterator_to_array($bodyFactory(), false),
             array_merge(...iterator_to_array($this->normalizePayloadHeaders($headerNormalizers, $version, $logger), false)),
         );
+    }
+
+    private function hasStreamedPart(): bool
+    {
+        foreach ($this->getBodyBag()->all() as $value) {
+            if ($value instanceof StreamedPart) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
