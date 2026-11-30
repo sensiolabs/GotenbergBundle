@@ -142,12 +142,13 @@ class YourController
 - [content](#contentstring-template-array-context)
 - [contentFile](#contentfilestring-path)
 - [contentRaw](#contentrawstring-html)
-- [footer](#footerstring-template-array-context-bool-lazy)
+- [footer](#footerstring-template-array-context)
 - [footerFile](#footerfilestring-path)
 - [footerRaw](#footerrawstring-html)
-- [header](#headerstring-template-array-context-bool-lazy)
+- [header](#headerstring-template-array-context)
 - [headerFile](#headerfilestring-path)
 - [headerRaw](#headerrawstring-html)
+- [lazy](#lazybool-lazy)
 - [emulatedMediaFeatures](#emulatedmediafeaturesarray-emulatedmediafeatures)
 - [allowAnnotating](#allowannotatingbool-bool)
 - [allowAssembling](#allowassemblingbool-bool)
@@ -1109,7 +1110,7 @@ The HTML file to convert into PDF.<br /><br />As assets files, by default the HT
 
 The raw html string to convert into PDF.<br /><br />Warning: Assets (css, images, etc...) cannot be parsed and loaded dynamically.<br />Assets can still be loaded using https://gotenberg.dev/docs/8.x/convert-with-chromium/convert-html-to-pdf#assets.<br />
 
-### footer(string \$template, array \$context, bool \$lazy)
+### footer(string \$template, array \$context)
 > [!TIP]
 > See: [https://gotenberg.dev/docs/8.x/convert-with-chromium/convert-html-to-pdf#header--footer](https://gotenberg.dev/docs/8.x/convert-with-chromium/convert-html-to-pdf#header--footer)
 
@@ -1152,7 +1153,7 @@ return $gotenberg
 ;
 ```
 
-### header(string \$template, array \$context, bool \$lazy)
+### header(string \$template, array \$context)
 > [!TIP]
 > See: [https://gotenberg.dev/docs/8.x/convert-with-chromium/convert-html-to-pdf#header--footer](https://gotenberg.dev/docs/8.x/convert-with-chromium/convert-html-to-pdf#header--footer)
 
@@ -1190,6 +1191,18 @@ The raw html string to use as the page header.<br /><br />Warning: Assets (css, 
 return $gotenberg
     // Your builder call as ->html() and the rest of your configuration code
     ->headerRaw('<html><body><h1>The header</h1></body></html>')
+    ->generate()
+    ->stream()
+;
+```
+
+### lazy(bool \$lazy)
+Only render templates when the HTTP request is sent, streaming the HTML chunk by chunk to keep memory usage<br />minimal. Rendering errors are then thrown during the request instead of when calling this method.<br />
+
+```php
+return $gotenberg
+    // Your builder call as ->html() and the rest of your configuration code
+    ->lazy()
     ->generate()
     ->stream()
 ;
