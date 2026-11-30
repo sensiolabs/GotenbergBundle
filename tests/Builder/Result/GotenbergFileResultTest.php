@@ -16,6 +16,7 @@ use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Contracts\HttpClient\Exception\HttpExceptionInterface;
+use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 use Symfony\Contracts\HttpClient\ResponseStreamInterface;
 
 class GotenbergFileResultTest extends TestCase
@@ -269,6 +270,22 @@ class GotenbergFileResultTest extends TestCase
         self::expectExceptionCode(409);
         self::expectExceptionMessage('HTTP 409 returned for "https://example.com/forms/chromium/convert/url".');
         $fileResult->process();
+    }
+
+    public function testTransportErrorIsOnlyThrownAsClientException(): void
+    {
+        $fileResult = $this->getFailingGotenbergFileResult(new MockResponse(info: ['error' => 'Connection refused']));
+
+        try {
+            $fileResult->process();
+            self::fail('A ClientException should have been thrown.');
+        } catch (ClientException $e) {
+            self::assertSame('Connection refused', $e->getMessage());
+            self::assertInstanceOf(TransportExceptionInterface::class, $e->getPrevious());
+        }
+
+        // Destroying the result must not throw the same error again.
+        unset($fileResult);
     }
 
     #[DataProvider('provideGotenbergErrorMessages')]

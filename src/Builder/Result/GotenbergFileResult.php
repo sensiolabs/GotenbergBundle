@@ -2,10 +2,12 @@
 
 namespace Sensiolabs\GotenbergBundle\Builder\Result;
 
+use Sensiolabs\GotenbergBundle\Exception\ClientException;
 use Sensiolabs\GotenbergBundle\Exception\ProcessorException;
 use Sensiolabs\GotenbergBundle\Processor\ProcessorInterface;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 use Symfony\Contracts\HttpClient\ResponseInterface;
 use Symfony\Contracts\HttpClient\ResponseStreamInterface;
 
@@ -54,6 +56,23 @@ class GotenbergFileResult extends AbstractGotenbergResult
     protected function getResponse(): ResponseInterface
     {
         return $this->stream->key();
+    }
+
+    protected function ensureExecution(): void
+    {
+        try {
+            parent::ensureExecution();
+        } catch (ClientException $e) {
+            if ($e->getPrevious() instanceof TransportExceptionInterface) {
+                // The stream holds the same error in its own chunk, which throws it again when destroyed unless it is read.
+                try {
+                    $this->stream->current()->isFirst();
+                } catch (TransportExceptionInterface) {
+                }
+            }
+
+            throw $e;
+        }
     }
 
     /**
