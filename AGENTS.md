@@ -4,10 +4,11 @@ A Symfony bundle that talks to the [Gotenberg](https://gotenberg.dev) API to gen
 
 ## Ground rules
 
-- `1.x` is the stable branch: a change stays backward compatible, and as small as the need allows.
+- `1.x` is the stable branch and supports Gotenberg 8 only: a change stays backward compatible, and as small as the need allows.
+- Gotenberg 9 belongs to `2.x`. Whether `2.x` keeps any compatibility with Gotenberg 8 is not decided: ask before assuming either way.
 - The code runs on every version `composer.json` allows, the oldest PHP and Symfony included.
 - Tests, static analysis, code style and documentation all run in containers through [Dagger](https://docs.dagger.io/install): no `vendor/bin` shortcut.
-- English in code, comments, commit messages, branch names and pull requests.
+- English in code, comments, commit messages, branch names and pull requests. Talk to the user in their own language.
 
 ## Where things are
 
@@ -46,6 +47,7 @@ Before committing: `dagger --auto-apply call generate-docs`, then `dagger call t
 - **Backward compatibility.** A public method, a configuration key, a default value or the protected member of a trait keeps working. Deprecate with `trigger_deprecation('sensiolabs/gotenberg-bundle', '<version>', '…')`, keep the previous behaviour, remove in the next major version. A method added to a public interface is a break for whoever implements it.
 - **Upgrade guide.** Whatever asks users to act (break, deprecation, behaviour change) goes in the `UPGRADE-*.md` of the next minor version.
 - **An option maps to a Gotenberg form field.** Check its name, type and default against the Gotenberg page its `@see` links to. It carries an `@example`, `#[WithConfigurationNode]` for its configuration key, a `#[NormalizeGotenbergPayload]` normalizer, and `logWarningIfVersionIs()` when it needs a minimum Gotenberg version.
+- **A builder maps to a Gotenberg route.** It has its `ENDPOINT`, its service in `config/builder_pdf.php` or `config/builder_screenshot.php` (with `share(false)`), a `registerBuilder()` call in `SensiolabsGotenbergBundle`, its method on `GotenbergPdfInterface` or `GotenbergScreenshotInterface`, on the implementation and on the traceable wrapper of `src/Debug/`, and its page in `docs/`.
 - **Generated documentation.** The builder pages of `docs/pdf/` and `docs/screenshot/` come from `dagger --auto-apply call generate-docs`: the whole page, or the part below `<!-- AUTO-GENERATED:START -->`. Change the docblock and regenerate, never edit the output.
 - **Streaming.** A document travels chunk by chunk through generators: nothing loads a whole document in memory.
 - **Logger.** It is optional: `getLogger()?->…`, with PSR-3 placeholders and a context array.
@@ -63,5 +65,8 @@ Before committing: `dagger --auto-apply call generate-docs`, then `dagger call t
 ## Skills
 
 - Agent skills live in `.agents/skills/<name>/SKILL.md`, in the [Agent Skills](https://agentskills.io) format: written in English, for any agent.
-- `pr-review`: review a pull request privately, one lens at a time, without writing anything on GitHub.
+- `pr-review`: review a pull request privately, one lens at a time, then offer the fixes in a dedicated worktree.
+- `issue-triage`: check whether an issue is confirmed, incomplete, already fixed or something else, then offer the fix in a dedicated worktree.
+- `gotenberg-release`: read the changelog of a Gotenberg release and implement what the bundle misses, in a dedicated worktree.
+- None of them writes anything on GitHub unless the user asks.
 - Claude Code only reads `.claude/skills/`: link a skill there with `ln -s ../../.agents/skills/<name> .claude/skills/<name>`.

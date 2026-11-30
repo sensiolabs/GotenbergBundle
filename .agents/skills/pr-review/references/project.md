@@ -19,7 +19,7 @@ The test suite runs in containers through Dagger (`dagger call test ...`, see `C
 ## Completeness
 
 - A builder option also needs its test in the matching `tests/Builder/Behaviors/*TestCaseTrait.php` and the builder pages regenerated. The CI fails when they are stale.
-- A new builder also needs its service in `config/builder_pdf.php` or `config/builder_screenshot.php` (with `share(false)`), its method on `GotenbergPdfInterface` or `GotenbergScreenshotInterface`, on the implementation and on the traceable wrapper of `src/Debug/`, plus its page in `docs/`.
+- A new builder is complete with everything the "A builder maps to a Gotenberg route" rule of `AGENTS.md` lists, plus its own test and its entries in `tests/DependencyInjection/`.
 
 ## Observability
 
