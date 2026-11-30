@@ -63,12 +63,12 @@ class GotenbergFileResult extends AbstractGotenbergResult
         try {
             parent::ensureExecution();
         } catch (ClientException $e) {
-            if ($e->getPrevious() instanceof TransportExceptionInterface) {
-                // The stream holds the same error in its own chunk, which throws it again when destroyed unless it is read.
-                try {
+            // A pending error chunk throws again when the stream is destroyed, unless it is read.
+            try {
+                if ($this->stream->valid()) {
                     $this->stream->current()->isFirst();
-                } catch (TransportExceptionInterface) {
                 }
+            } catch (TransportExceptionInterface) {
             }
 
             throw $e;
