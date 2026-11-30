@@ -106,6 +106,8 @@ sent to Gotenberg is unchanged. All of them will be removed in 2.0.
   + HTTP/1.1 409 Conflict returned for "http://gotenberg:3000/forms/chromium/convert/url": Invalid HTTP status code from the main page: 404: Not Found
   ```
 
+* When Gotenberg cannot be reached, only the `ClientException` is thrown. The raw `TransportException` that was thrown again when the result was destroyed is gone, and in debug mode it no longer replaces the `ClientException` thrown by `generate()`. The transport error is still available through `getPrevious()`. If you caught `TransportExceptionInterface` as a workaround, catch `ClientException` instead.
+
 ## Dependency Changes
 
 * Added `symfony/deprecation-contracts` to trigger the deprecations above.
