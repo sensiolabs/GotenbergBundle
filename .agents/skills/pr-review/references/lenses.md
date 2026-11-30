@@ -77,17 +77,19 @@ Start by writing, from the code alone, what the change does. Then look for every
 
 ## Release notes
 
-- Question: do the changelog, the upgrade notes or the release notes need an update, and is it done?
+- Question: do the changelog, the upgrade notes or the release notes need an update, and is it done? Do the labels and the milestone say the truth?
 - Context: full
 - Model: standard
 
-Find how the project records its changes (changelog file, upgrade guides, release notes generated from pull request titles) in the contributing guide and in recently merged pull requests.
+Find how the project records its changes (changelog file, upgrade guides, release notes generated from pull request titles) and how it tracks them (labels, milestones) in the contributing guide and in recently merged pull requests.
 
 - A change users can see: is there an entry, in the right file, section and version?
 - A deprecation, a break, a behaviour change, a new minimum version or a new configuration key: do the upgrade notes show what to change, before and after?
 - The entry against the code: exact names and signatures, written for a user and not for a maintainer.
 - The pull request title, when it becomes the commit or the release note: does it follow the project's convention and describe the effect for users?
 - The pull request template: filled in, and truthfully (the "BC break" row above all).
+- Labels: do they match what the change is (its kind, its area, a break) and where the review stands?
+- Milestone: is it the release that will ship the change, the one whose upgrade notes hold the entry, and the same as on the issue the pull request closes?
 
 ## Security
 

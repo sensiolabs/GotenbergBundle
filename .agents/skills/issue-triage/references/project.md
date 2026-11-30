@@ -22,7 +22,26 @@ The bug template (`.github/ISSUE_TEMPLATE/bug.yaml`) asks for a description, the
 - **Gotenberg, Chromium or LibreOffice**: the bundle sends the right request and the output is still wrong. Check Gotenberg's documentation, its releases and its issues (`gh issue list -R gotenberg/gotenberg --state all --search "<words>"`). The verdict is `upstream`.
 - **The reporter's project**: assets that Gotenberg cannot reach, a Twig template, the `sensiolabs_gotenberg` configuration (`docs/configuration.md`), a webhook URL that Gotenberg cannot call back.
 
+## Labels and milestone
+
+They follow the "Pull requests and issues" section of `AGENTS.md`. The verdict gives the labels:
+
+| Verdict                    | Labels                                |
+|----------------------------|---------------------------------------|
+| confirmed                  | `bug`                                 |
+| incomplete                 | `waiting feedback`                    |
+| duplicate                  | `duplicate`                           |
+| works as designed          | `invalid`                             |
+| upstream                   | `invalid`, or `wontfix`               |
+| feature request, valid     | `enhancement`                         |
+| feature request, rejected  | `wontfix`                             |
+| question                   | `question`, plus `documentation` when the documentation has a gap |
+| a maintainer must choose   | `needs decision`                      |
+
+The milestone is `v<next minor>` when the fix ships from `1.x`, `v2.0` when it must wait for the next major version (a break that `1.x` cannot take, Gotenberg 9), and none while nothing is planned. An issue and the pull request that closes it carry the same one.
+
 ## Where a fix goes
 
 - A test for a builder option lives in the matching `tests/Builder/Behaviors/*TestCaseTrait.php`, a test for one builder in `tests/Builder/Pdf/` or `tests/Builder/Screenshot/`.
 - A fix on `1.x` stays backward compatible, and as small as the need allows.
+- A fix that changes what users observe gets its entry under "Bug Fixes" in the upgrade guide, as the "Upgrade guide" rule of `AGENTS.md` describes.

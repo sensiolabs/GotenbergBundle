@@ -45,7 +45,7 @@ Before committing: `dagger --auto-apply call generate-docs`, then `dagger call t
 ## Rules no tool checks
 
 - **Backward compatibility.** A public method, a configuration key, a default value or the protected member of a trait keeps working. Deprecate with `trigger_deprecation('sensiolabs/gotenberg-bundle', '<version>', '…')`, keep the previous behaviour, remove in the next major version. A method added to a public interface is a break for whoever implements it.
-- **Upgrade guide.** Whatever asks users to act (break, deprecation, behaviour change) goes in the `UPGRADE-*.md` of the next minor version.
+- **Upgrade guide.** Whatever asks users to act goes in `UPGRADE-<next minor>.md`, the minor after the latest `v*` tag: a break, or a method added to a public interface, under "Breaking changes", a deprecation under "Deprecations", a fix that changes what users observe under "Bug Fixes". Name the exact classes and methods, and show what to change in a `diff` block. When the file does not exist yet, create it on the model of the previous one.
 - **An option maps to a Gotenberg form field.** Check its name, type and default against the Gotenberg page its `@see` links to. It carries an `@example`, `#[WithConfigurationNode]` for its configuration key, a `#[NormalizeGotenbergPayload]` normalizer, and `logWarningIfVersionIs()` when it needs a minimum Gotenberg version.
 - **A builder maps to a Gotenberg route.** It has its `ENDPOINT`, its service in `config/builder_pdf.php` or `config/builder_screenshot.php` (with `share(false)`), a `registerBuilder()` call in `SensiolabsGotenbergBundle`, its method on `GotenbergPdfInterface` or `GotenbergScreenshotInterface`, on the implementation and on the traceable wrapper of `src/Debug/`, and its page in `docs/`.
 - **Generated documentation.** The builder pages of `docs/pdf/` and `docs/screenshot/` come from `dagger --auto-apply call generate-docs`: the whole page, or the part below `<!-- AUTO-GENERATED:START -->`. Change the docblock and regenerate, never edit the output.
@@ -55,8 +55,9 @@ Before committing: `dagger --auto-apply call generate-docs`, then `dagger call t
 - **PHPStan ignores.** One that depends on the Symfony version goes in `phpstan-<major.minor>.dist.neon`. An ignore that no longer matches must keep failing.
 - **Markdown.** One paragraph or list item per line, no hard wrap.
 
-## Pull requests
+## Pull requests and issues
 
+- Labels and milestone are the maintainers' to set. A kind: `bug`, `enhancement`, `documentation` or `question`. A state: `needs review`, `needs work`, `needs decision`, `waiting feedback` or `can be merged`. The milestone of the release that will ship the change: `v<major>.<minor>`, the same on a pull request and on the issue it closes.
 - The title becomes the release note: `feat:`, `fix:`, `docs:` or `ci:`, an optional scope, then the effect for users.
 - Fill in the template truthfully, the "BC break" row above all.
 - A pull request is complete with tests for what changed, the documentation regenerated and the upgrade guide updated when users must act.

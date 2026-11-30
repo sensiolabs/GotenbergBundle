@@ -19,7 +19,7 @@ Review one pull request through independent lenses, challenge the findings, and 
 
 ## 1. Gather
 
-- **The pull request**: title, description, author, base branch, head commit, linked issues, CI checks, existing reviews and comments. With `gh`: `gh pr view <pr> --json number,title,body,author,baseRefName,headRefOid,isCrossRepository,files,closingIssuesReferences,statusCheckRollup,reviews,comments`.
+- **The pull request**: title, description, author, base branch, head commit, labels, milestone, linked issues, CI checks, existing reviews and comments. With `gh`: `gh pr view <pr> --json number,title,body,author,baseRefName,headRefOid,isCrossRepository,files,labels,milestone,closingIssuesReferences,statusCheckRollup,reviews,comments`. Read the labels and the milestone of each linked issue too.
 - **The code**: fetch the base and the head from the remote that hosts the pull request, then check the head commit (`headRefOid`) out in a throwaway detached worktree outside the user's checkout (follow the user's worktree convention when they have one).
 
   ```shell
@@ -88,8 +88,9 @@ In the conversation, in the user's language:
 2. **Lenses**: one row per lens with its answer and one line of reason, the dropped ones included.
 3. **Findings**, most severe first: location, problem, scenario, fix, and whether the challenge confirmed it.
 4. **Code against description**: where they disagree.
-5. **Questions for the author.**
-6. **Not covered**: what nobody verified, and the state of the CI.
+5. **Labels and milestone**: what the pull request and its linked issues carry, and what you would change after this review. Suggest only: applying them is a write on GitHub.
+6. **Questions for the author.**
+7. **Not covered**: what nobody verified, and the state of the CI.
 
 A lens with nothing to say gets its row and no more. Nits go in one short list at the end.
 

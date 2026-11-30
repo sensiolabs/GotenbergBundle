@@ -57,7 +57,8 @@ git worktree add --no-track -b <new-branch> <dir> <remote>/<branch>
 - **One commit per changelog entry**, titled like the history: `feat: add <what> (release <minor version>)`. Each can then become its own pull request.
 - **A new field** follows the "An option maps to a Gotenberg form field" rule of `AGENTS.md`. Call `logWarningIfVersionIs('<', '<version>', …)` with the release that introduced it, and link `@see` to its page of the versioned documentation.
 - **A new route** follows the "A builder maps to a Gotenberg route" rule. Write the introduction of its documentation page by hand above `<!-- AUTO-GENERATED:START -->`: the generator only writes below it.
-- **A changed default or a removed field** is a backward compatibility question before it is code: keep the previous behaviour for whoever runs an older Gotenberg, deprecate what goes away, and write the upgrade note.
+- **A changed default or a removed field** is a backward compatibility question before it is code: keep the previous behaviour for whoever runs an older Gotenberg, and deprecate what goes away.
+- **The upgrade guide** follows the "Upgrade guide" rule of `AGENTS.md`, in the same commit as the change. A new route adds a method to `GotenbergPdfInterface` or `GotenbergScreenshotInterface`: that is an entry under "Breaking changes". A deprecation gets its entry with the replacement in a `diff` block. A new field alone needs none.
 - **Tests**: the option in the matching `tests/Builder/Behaviors/*TestCaseTrait.php`, a new builder in its own test and in `tests/DependencyInjection/`.
 - **Before each commit**: `dagger --auto-apply call generate-docs`, `dagger --auto-apply call php-cs-fixer fix`, then `dagger call test all`. Before you report, the oldest Symfony too: `dagger call test --symfony-version '6.4.*' --php-version '8.2' all`.
 
@@ -69,4 +70,4 @@ In the conversation, in the user's language:
 2. **Where the work is**: the worktree and its branch.
 3. **Checks**: what ran, on which PHP and Symfony versions, and the result.
 4. **Not verified**. No test talks to a running Gotenberg: a test asserts the request a builder sends, not what Gotenberg does with it. Say so, and name the entries that deserve a manual try against the real release.
-5. **Pull requests**: how you would split the commits, and the "Gotenberg API version" row of the template. Open nothing yourself.
+5. **Pull requests**: how you would split the commits, and for each one the "Gotenberg API version" row of the template, the labels (`enhancement`) and the milestone (`v<next minor>` on `1.x`, `v2.0` on `2.x`). Open nothing yourself.

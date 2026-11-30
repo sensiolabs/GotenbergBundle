@@ -19,7 +19,7 @@ Establish what one issue is worth, prove it, and report in the conversation. The
 
 ## 1. Gather
 
-- **The issue**: `gh issue view <issue> --json number,title,body,author,labels,state,stateReason,createdAt,comments,closedByPullRequestsReferences`.
+- **The issue**: `gh issue view <issue> --json number,title,body,author,labels,milestone,state,stateReason,createdAt,comments,closedByPullRequestsReferences`. Read the labels and the milestone of each pull request linked to it too.
 - **What already exists**: search issues and pull requests, open and closed, for the same symptom or request (`gh issue list --state all --search "<words>"`, `gh pr list --state all --search "<words>"`), and the history (`git log --grep`).
 - **The project's expectations**: the agent instructions (`AGENTS.md`), the contributing guide, the issue template and [references/project.md](references/project.md).
 
@@ -79,8 +79,9 @@ In the conversation, in the user's language:
 2. **Evidence**: `path:line`, the test itself, the versions tried, the output of the sandbox.
 3. **Cause and fix**: where the defect is, the approach to fix it, the branch it belongs to, what it changes for existing users, how large it is.
 4. **Questions for the reporter**, when the verdict is `incomplete`: the exact pieces that are missing.
-5. **Second opinion**: agreed, or where it differs.
-6. **Not verified**: what nobody could check.
+5. **Labels and milestone**: what the issue and its linked pull requests carry, and what the verdict makes them. Suggest only: applying them is a write on GitHub.
+6. **Second opinion**: agreed, or where it differs.
+7. **Not verified**: what nobody could check.
 
 ## 7. Offer the fix
 
@@ -88,7 +89,8 @@ For a confirmed bug or a valid request, offer to write the fix. Start only once 
 
 - Work in a dedicated worktree, on a new branch cut from the branch the fix belongs to.
 - Commit the failing test first, then the fix.
-- Follow the project's rules and run its checks before each commit. Update the upgrade notes when users must act.
+- Follow the project's rules and run its checks before each commit.
+- Write the upgrade note when the fix changes what users observe or asks them to act.
 - Push nothing and open no pull request: both are the user's call.
 
 ## 8. Clean up

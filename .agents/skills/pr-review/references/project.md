@@ -28,7 +28,9 @@ The test suite runs in containers through Dagger (`dagger call test ...`, see `C
 
 ## Release notes
 
-There is no changelog file. GitHub generates the release notes from the titles of the merged pull requests, so the title is the entry. A feature tied to a Gotenberg release names it, as in `feat: add image optimization and OptimizePdfBuilder (release 8.36)`.
+- There is no changelog file. GitHub generates the release notes from the titles of the merged pull requests, so the title is the entry. A feature tied to a Gotenberg release names it, as in `feat: add image optimization and OptimizePdfBuilder (release 8.36)`.
+- The upgrade guide follows the "Upgrade guide" rule of `AGENTS.md`. Check that the entry sits in the file of the release that will ship the pull request, under the right heading, with the exact names and a `diff` block when users must change code. A pull request that adds a method to a public interface, deprecates something or changes what users observe, and has no entry, is incomplete.
+- Labels and milestones follow the "Pull requests and issues" section of `AGENTS.md`. The milestone is `v<next minor>` for whatever ships from `1.x`, and `v2.0` for what must wait for the next major version (a break that `1.x` cannot take, Gotenberg 9). The verdict gives the state label: `can be merged` when mergeable as is, `needs work` when mergeable after fixes, `needs decision` when it needs discussion, `waiting feedback` when a question to the author blocks.
 
 ## Security
 
