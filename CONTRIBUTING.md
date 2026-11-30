@@ -20,6 +20,12 @@ know.
 * Submit a pull request with a clear description of your changes.
 * Update the correct `UPGRADE-*.md` file if it introduces new deprecations, BC breaks or anything that may require changes on developers side.
 
+### Credit
+
+A maintainer may push commits onto your pull request (update on the base branch, review fixups, `UPGRADE-*.md` entry…) instead of asking you for another round trip. The credit stays yours: a maintainer is never co-author of a pull request opened by an external contributor.
+
+When a pull request is squashed, GitHub pre-fills the commit message with a `Co-authored-by:` line for everyone else who committed on it. The maintainer who merges removes the lines naming a maintainer. Nothing changes on the branch itself: maintainers commit under their own name, so the history of the pull request stays faithful.
+
 ## Installation
 
 To set up the project locally for development:
