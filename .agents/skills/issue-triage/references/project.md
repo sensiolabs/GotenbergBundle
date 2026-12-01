@@ -6,6 +6,10 @@ The only file of this skill that is specific to the repository. The project's ru
 
 Everything runs in containers through Dagger. `dagger call test phpunit --filter <name>` runs one test, and the other commands are in `AGENTS.md`. No test talks to a running Gotenberg: a test asserts the request a builder sends, so it cannot prove what Gotenberg renders.
 
+The reporter's entry point is the container: `tests/Functional/` boots a kernel with the bundle, and `kernel.debug` decides whether the builders are wrapped by the traceable ones of `src/Debug/`.
+
+A worktree has no `vendor/`, and the Dagger module does not hand it out. Read the source of a dependency in a checkout that has it installed, or in the dependency's own repository, and name the version read.
+
 ## What a report should hold
 
 The bug template (`.github/ISSUE_TEMPLATE/bug.yaml`) asks for a description, the Gotenberg version, the bundle version and a reproducer, which may be the curl command copied from the HttpClient profiler panel. A report is `incomplete` when the missing piece is the one the check needs: most often the builder calls or the configuration, the Gotenberg version, or the message and status Gotenberg answered with.

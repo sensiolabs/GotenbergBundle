@@ -6,6 +6,8 @@ The only file of this skill that is specific to the repository. The project's ru
 
 The test suite runs in containers through Dagger (`dagger call test ...`, see `CONTRIBUTING.md`). It is the only place where the code of a pull request may run.
 
+A worktree has no `vendor/`, and the Dagger module does not hand it out. Read the source of a dependency in a checkout that has it installed, or in the dependency's own repository, and name the version read: `dagger call test versions` prints the PHP and Symfony versions the sandbox runs.
+
 ## Correctness
 
 - The "Gotenberg API version" row of the pull request template must agree with the Gotenberg release that introduced the field, and with the version given to `logWarningIfVersionIs()`.

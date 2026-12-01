@@ -38,6 +38,8 @@ Write, before you look at any code:
 
 - Read the code path the report goes through. Does the behaviour described follow from the code, at the reported version and at the tip of the maintained branch?
 - Reproduce it: in a dedicated worktree at the tip of the maintained branch, write the smallest test that fails the way the issue describes, and run it in the sandbox. A test that passes there goes to the reported version next: either the bug is fixed since, and you name the commit, or it never showed.
+- Enter where the reporter enters, with their settings, when that is cheap: a test that builds the objects by hand can fail, or pass, for a reason of its own. Say which entry point the test uses.
+- When a pull request is linked to the issue, run the reproduction on its head too: it tells whether that pull request fixes what was reported.
 - Locate the cause: this project, a dependency or the service behind it (check its documentation, its changelog and its own issues), or the reporter's setup and usage.
 - When a reproduction needs what you do not have (a private document, an environment), say so. Reading alone confirms a bug only when the code path leaves no doubt.
 
@@ -53,7 +55,11 @@ Write, before you look at any code:
 
 ## 4. Get a second opinion
 
+A second opinion costs about as much as the triage itself. It is required before a verdict that turns the report down (`cannot reproduce`, `works as designed`, `upstream`, `duplicate`, a rejected feature request) and for a `confirmed` that rests on reading alone. It may be skipped when a failing test follows the reporter's own steps: say so in the report.
+
 Give a fresh reviewer, on the strongest reasoning model you can select, the issue and the checkout, and none of your notes. It reaches its own verdict. Then give it your reproduction and ask one thing: does this test exercise what the reporter describes, or something else?
+
+The reviewer works in a clean checkout of its own (`git worktree add -q --detach <its own directory> <commit>`), removed afterwards: the worktree that holds your reproduction would give your answer away.
 
 When the two of you disagree, look for the evidence that settles it, or report both views. Without sub-agents, read the issue again from scratch and argue the opposite verdict before you conclude.
 
@@ -80,7 +86,7 @@ In the conversation, in the user's language:
 3. **Cause and fix**: where the defect is, the approach to fix it, the branch it belongs to, what it changes for existing users, how large it is.
 4. **Questions for the reporter**, when the verdict is `incomplete`: the exact pieces that are missing.
 5. **Labels and milestone**: what the issue and its linked pull requests carry, and what the verdict makes them. Suggest only: applying them is a write on GitHub.
-6. **Second opinion**: agreed, or where it differs.
+6. **Second opinion**: agreed, where it differs, or why it was skipped.
 7. **Not verified**: what nobody could check.
 
 ## 7. Offer the fix

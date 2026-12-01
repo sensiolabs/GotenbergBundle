@@ -3,7 +3,7 @@
 One section per lens, and each section is the whole brief of one reviewer. Nothing in this file is specific to a project: what a project expects lives in [project.md](project.md).
 
 - `Context: full`: the reviewer gets the diff, the checkout and everything written about the change (title, description, linked issues, discussion).
-- `Context: code-only`: the reviewer gets the diff and the checkout, and nothing anyone wrote about the change. It derives what the change does from the code, so that the author's account cannot steer it.
+- `Context: code-only`: the reviewer gets the diff and the checkout, and nothing anyone wrote about the change: no description, no discussion, no commit message. It derives what the change does from the code, so that the author's account cannot steer it.
 - `Model: deep`: the strongest reasoning model available. `Model: standard`: a faster and cheaper one is enough.
 
 To add a lens, add a section and name it in the wildcard's list. To retire one, delete its section.
