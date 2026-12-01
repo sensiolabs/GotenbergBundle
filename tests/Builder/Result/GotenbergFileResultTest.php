@@ -325,8 +325,8 @@ class GotenbergFileResultTest extends TestCase
             self::assertInstanceOf(HttpExceptionInterface::class, $e->getPrevious());
         }
 
-        // Destroying the result must not throw the pending timeout.
-        unset($fileResult);
+        // Destroying the result and its stream must not throw the pending timeout.
+        unset($fileResult, $stream);
     }
 
     #[DataProvider('provideGotenbergErrorMessages')]
