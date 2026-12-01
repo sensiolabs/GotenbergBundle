@@ -11,11 +11,14 @@ use Sensiolabs\GotenbergBundle\Exception\ClientException;
 use Sensiolabs\GotenbergBundle\Exception\ProcessorException;
 use Sensiolabs\GotenbergBundle\Processor\InMemoryProcessor;
 use Sensiolabs\GotenbergBundle\Processor\ProcessorInterface;
+use Symfony\Component\HttpClient\Chunk\ErrorChunk;
 use Symfony\Component\HttpClient\Exception\TransportException;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
+use Symfony\Component\HttpClient\Response\ResponseStream;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Contracts\HttpClient\Exception\HttpExceptionInterface;
+use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 use Symfony\Contracts\HttpClient\ResponseStreamInterface;
 
 class GotenbergFileResultTest extends TestCase
@@ -269,6 +272,61 @@ class GotenbergFileResultTest extends TestCase
         self::expectExceptionCode(409);
         self::expectExceptionMessage('HTTP 409 returned for "https://example.com/forms/chromium/convert/url".');
         $fileResult->process();
+    }
+
+    public function testTransportErrorIsOnlyThrownAsClientException(): void
+    {
+        $fileResult = $this->getFailingGotenbergFileResult(new MockResponse(info: ['error' => 'Connection refused']));
+
+        try {
+            $fileResult->process();
+            self::fail('A ClientException should have been thrown.');
+        } catch (ClientException $e) {
+            self::assertSame('Connection refused', $e->getMessage());
+            self::assertInstanceOf(TransportExceptionInterface::class, $e->getPrevious());
+        }
+
+        // Destroying the result must not throw the same error again.
+        unset($fileResult);
+    }
+
+    public function testClientExceptionIsKeptWhenTheStreamFailsBeforeItsFirstChunk(): void
+    {
+        $stream = new ResponseStream((static function (): \Generator {
+            yield from [];
+
+            throw new TransportException('Circuit open.');
+        })());
+
+        $fileResult = new GotenbergFileResult($stream, new InMemoryProcessor(), HeaderUtils::DISPOSITION_ATTACHMENT);
+
+        self::expectException(ClientException::class);
+        self::expectExceptionMessage('Circuit open.');
+        $fileResult->process();
+    }
+
+    public function testPendingTimeoutIsNotThrownAgainAfterAnHttpError(): void
+    {
+        $client = new MockHttpClient([new MockResponse('Internal Server Error', ['http_code' => 500])]);
+        $response = $client->request('POST', '/forms/chromium/convert/url');
+
+        // Headers received after a first idle timeout leave a timeout chunk at the head of the stream.
+        $stream = new ResponseStream((static function () use ($response): \Generator {
+            yield $response => new ErrorChunk(0, 'Idle timeout reached.');
+        })());
+
+        $fileResult = new GotenbergFileResult($stream, new InMemoryProcessor(), HeaderUtils::DISPOSITION_ATTACHMENT);
+
+        try {
+            $fileResult->process();
+            self::fail('A ClientException should have been thrown.');
+        } catch (ClientException $e) {
+            self::assertSame(500, $e->getCode());
+            self::assertInstanceOf(HttpExceptionInterface::class, $e->getPrevious());
+        }
+
+        // Destroying the result and its stream must not throw the pending timeout.
+        unset($fileResult, $stream);
     }
 
     #[DataProvider('provideGotenbergErrorMessages')]
