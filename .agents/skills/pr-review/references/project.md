@@ -1,12 +1,10 @@
 # What GotenbergBundle expects
 
-The only file of this skill that is specific to the repository. The project's rules live in `AGENTS.md` ("Rules no tool checks" and "Pull requests"): give them to every reviewer, together with "Sandbox" and the section named after its lens. This file only adds what a review needs on top of them.
+The only file of this skill that is specific to the repository. The project's rules live in `AGENTS.md` ("Rules no tool checks" and "Pull requests and issues"): give them to every reviewer, together with "Sandbox" and the section named after its lens. This file only adds what a review needs on top of them.
 
 ## Sandbox
 
-The test suite runs in containers through Dagger (`dagger call test ...`, see `CONTRIBUTING.md`). It is the only place where the code of a pull request may run.
-
-A worktree has no `vendor/`, and the Dagger module does not hand it out. Read the source of a dependency in a checkout that has it installed, or in the dependency's own repository, and name the version read: `dagger call test versions` prints the PHP and Symfony versions the sandbox runs.
+The test suite runs in containers through Dagger, with the commands of `AGENTS.md`. It is the only place where the code of a pull request may run. `AGENTS.md` also says where to read the source of a dependency.
 
 ## Correctness
 
@@ -30,9 +28,9 @@ A worktree has no `vendor/`, and the Dagger module does not hand it out. Read th
 
 ## Release notes
 
-- There is no changelog file. GitHub generates the release notes from the titles of the merged pull requests, so the title is the entry. A feature tied to a Gotenberg release names it, as in `feat: add image optimization and OptimizePdfBuilder (release 8.36)`.
+- There is no changelog file. GitHub generates the release notes from the titles of the merged pull requests, so the title is the entry. A feature tied to a Gotenberg release names it: `feat: add <what> (release <Gotenberg version>)`.
 - The upgrade guide follows the "Upgrade guide" rule of `AGENTS.md`. Check that the entry sits in the file of the release that will ship the pull request, under the right heading, with the exact names and a `diff` block when users must change code. A pull request that adds a method to a public interface, deprecates something or changes what users observe, and has no entry, is incomplete.
-- Labels and milestones follow the "Pull requests and issues" section of `AGENTS.md`. The milestone is `v<next minor>` for whatever ships from `1.x`, and `v2.0` for what must wait for the next major version (a break that `1.x` cannot take, Gotenberg 9). The verdict gives the state label: `can be merged` when mergeable as is, `needs work` when mergeable after fixes, `needs decision` when it needs discussion, `waiting feedback` when a question to the author blocks.
+- Labels and milestones follow the "Pull requests and issues" section of `AGENTS.md`. The milestone is the one of the next minor version for whatever ships from the stable branch, and the one of the next major version for what must wait for it (a break that the stable branch cannot take, the next major version of Gotenberg). The verdict gives the state label: `can be merged` when mergeable as is, `needs work` when mergeable after fixes, `needs decision` when it needs discussion, `waiting feedback` when a question to the author blocks.
 
 ## Security
 

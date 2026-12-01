@@ -42,6 +42,8 @@ Run `dagger develop` once, then:
 
 Before committing: `dagger --auto-apply call generate-docs`, then `dagger call test all`.
 
+A fresh worktree has no `vendor/`, and the Dagger module does not hand it out. To read the source of a dependency, use a checkout that has it installed or the dependency's own repository, and name the version read.
+
 ## Rules no tool checks
 
 - **Backward compatibility.** A public method, a configuration key, a default value or the protected member of a trait keeps working. Deprecate with `trigger_deprecation('sensiolabs/gotenberg-bundle', '<version>', '…')`, keep the previous behaviour, remove in the next major version. A method added to a public interface is a break for whoever implements it.

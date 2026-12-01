@@ -4,7 +4,7 @@ One section per lens, and each section is the whole brief of one reviewer. Nothi
 
 - `Context: full`: the reviewer gets the diff, the checkout and everything written about the change (title, description, linked issues, discussion).
 - `Context: code-only`: the reviewer gets the diff and the checkout, and nothing anyone wrote about the change: no description, no discussion, no commit message. It derives what the change does from the code, so that the author's account cannot steer it.
-- `Model: deep`: the strongest reasoning model available. `Model: standard`: a faster and cheaper one is enough.
+- `Model: deep`: the model the review itself runs on. `Model: standard`: a faster and cheaper one is enough.
 
 To add a lens, add a section and name it in the wildcard's list. To retire one, delete its section.
 
@@ -138,6 +138,6 @@ Find how the project records its changes (changelog file, upgrade guides, releas
 
 No checklist, on purpose. Read the diff and the code around it as the maintainer who will own it in two years.
 
-The other lenses cover correctness, backward compatibility, side effects, completeness, observability, release notes, security, performance and memory, and design fit. Do not repeat them: look for what falls between them. Licensing, platforms and file systems, encodings and time zones, concurrency, rollback, documentation that now lies, error messages a user will not understand, tests that will turn flaky, the cost in CI, the maintenance trap nobody sees yet.
+The other lenses cover correctness, backward compatibility, side effects, completeness, observability, release notes, security, performance and memory, and design fit. Do not repeat them: look for what falls between them, and for what none of them would think of asking.
 
 Return at most five items, and the one question the maintainer should put to the author.

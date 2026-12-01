@@ -6,7 +6,7 @@ compatibility: Needs git, Dagger and read access to the releases of gotenberg/go
 
 # Gotenberg release
 
-Take one Gotenberg release, find what it changes for the bundle, and implement it. The user gives the version (`8.36`, `v9.2.0`, "the latest"): ask for it when it is missing.
+Take one Gotenberg release, find what it changes for the bundle, and implement it. The user gives the version (a minor, an exact tag, or "the latest"): ask for it when it is missing.
 
 ## Rules
 
@@ -17,19 +17,16 @@ Take one Gotenberg release, find what it changes for the bundle, and implement i
 
 ## 1. Pick the branch
 
-| Gotenberg | Branch |
-|-----------|--------|
-| 8.x       | `1.x`  |
-| 9.x       | `2.x`  |
+The branch follows the major version of Gotenberg: the ground rules of `AGENTS.md` say which branch supports which.
 
-- `1.x` supports Gotenberg 8 only: nothing from Gotenberg 9 goes there.
-- Whether `2.x` keeps any compatibility with Gotenberg 8 is not decided. Ask before you keep or drop anything for that reason.
+- Nothing meant for one major version goes to the branch of another.
+- Where those rules leave a question open, ask before you keep or drop anything for that reason.
 - When the branch does not exist on the remote, stop and ask.
 
 ## 2. Read the release
 
-- The release notes: `gh release view v<version> -R gotenberg/gotenberg --json tagName,name,publishedAt,url,body`. `gh release list -R gotenberg/gotenberg` gives the tags. A minor version such as `8.36` covers its patch releases: read them all.
-- For each entry, the pull request it links and the page of the versioned documentation (`https://gotenberg.dev/docs/8.x/…` for Gotenberg 8). The documentation is the reference for the name, the type and the default of a form field, not the release notes and not memory.
+- The release notes of the tag `v<version>` in the `gotenberg/gotenberg` repository, and the list of its tags when you have to find one. With the `gh` CLI, for instance: `gh release view v<version> -R gotenberg/gotenberg --json tagName,name,publishedAt,url,body`. A minor version covers its patch releases: read them all.
+- For each entry, the pull request it links and the page of the documentation of that major version on gotenberg.dev: the `@see` links of the existing options show the form of its URLs. The documentation is the reference for the name, the type and the default of a form field, not the release notes and not memory.
 - What the bundle already ported: `git log --oneline --grep='(release ' <remote>/<branch>`. Tell the user about an earlier release that looks skipped, and stay on the one they asked for.
 
 ## 3. Compare with the bundle
@@ -43,7 +40,7 @@ One row per changelog entry:
 - **In the bundle**: search `src/` for the exact field name and the route. Supported, partly supported, missing, or not applicable.
 - **Action**: an option on a behaviour trait, a new builder, a deprecation, a line of documentation, or nothing. A server-side change usually needs nothing.
 
-Show the table to the user before you write code. Then go on with the entries that follow an existing pattern, such as a field on a trait that exists. Stop and ask for the ones that need a decision: the public API of a new builder, a change that breaks or deprecates something, a field that Gotenberg accepts but does not use yet.
+Show the table to the user before you write code. When no entry needs code, which is the usual case of a patch release, say so and stop there: no worktree, no checks. Otherwise go on with the entries that follow an existing pattern, such as a field on a trait that exists. Stop and ask for the ones that need a decision: the public API of a new builder, a change that breaks or deprecates something, a field that Gotenberg accepts but does not use yet.
 
 ## 4. Implement
 
@@ -60,7 +57,7 @@ git worktree add --no-track -b <new-branch> <dir> <remote>/<branch>
 - **A changed default or a removed field** is a backward compatibility question before it is code: keep the previous behaviour for whoever runs an older Gotenberg, and deprecate what goes away.
 - **The upgrade guide** follows the "Upgrade guide" rule of `AGENTS.md`, in the same commit as the change. A new route adds a method to `GotenbergPdfInterface` or `GotenbergScreenshotInterface`: that is an entry under "Breaking changes". A deprecation gets its entry with the replacement in a `diff` block. A new field alone needs none.
 - **Tests**: the option in the matching `tests/Builder/Behaviors/*TestCaseTrait.php`, a new builder in its own test and in `tests/DependencyInjection/`.
-- **Before each commit**: `dagger --auto-apply call generate-docs`, `dagger --auto-apply call php-cs-fixer fix`, then `dagger call test all`. Before you report, the oldest Symfony too: `dagger call test --symfony-version '6.4.*' --php-version '8.2' all`.
+- **Checks**: before each commit, the code style fix and what `AGENTS.md` asks before a commit. Before you report, the run on the oldest Symfony that `AGENTS.md` lists.
 
 ## 5. Report
 
@@ -70,4 +67,4 @@ In the conversation, in the user's language:
 2. **Where the work is**: the worktree and its branch.
 3. **Checks**: what ran, on which PHP and Symfony versions, and the result.
 4. **Not verified**. No test talks to a running Gotenberg: a test asserts the request a builder sends, not what Gotenberg does with it. Say so, and name the entries that deserve a manual try against the real release.
-5. **Pull requests**: how you would split the commits, and for each one the "Gotenberg API version" row of the template, the labels (`enhancement`) and the milestone (`v<next minor>` on `1.x`, `v2.0` on `2.x`). Open nothing yourself.
+5. **Pull requests**: how you would split the commits, and for each one the "Gotenberg API version" row of the template, and the labels and the milestone that the "Pull requests and issues" section of `AGENTS.md` calls for. Open nothing yourself.
