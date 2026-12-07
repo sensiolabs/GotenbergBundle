@@ -127,10 +127,18 @@ final class TestsGotenbergBundle
 
     #[DaggerFunction]
     #[Doc('Validate all URL docs.')]
-    public function validateUrlDoc(): string
-    {
+    public function validateUrlDoc(
+        #[Doc('Only validate the URLs added since the merge base of this git ref and HEAD.')]
+        string|null $diffBase = null,
+    ): string {
+        $cmd = ['php', './docs/ValidateUrlDoc.php'];
+
+        if (null !== $diffBase) {
+            $cmd = [...$cmd, "--diff-base={$diffBase}"];
+        }
+
         return $this->symfonyContainer
-            ->withExec(['php', './docs/ValidateUrlDoc.php'])
+            ->withExec($cmd)
             ->stdout()
         ;
     }

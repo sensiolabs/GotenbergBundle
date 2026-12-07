@@ -4,6 +4,8 @@
 use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Helper\ProgressIndicator;
+use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DomCrawler\Crawler;
@@ -16,25 +18,37 @@ class ValidateUrlDoc
 {
     private const AVAILABLE_EXTENSIONS = ['php', 'md'];
 
+    private const ROOT_DIR = __DIR__.'/..';
+
+    /** Relative to ROOT_DIR, so the same list can be read from git. */
     private const DIR_AND_FILES_TO_CHECK = [
-        __DIR__.'/../src/Builder/Pdf',
-        __DIR__.'/../src/Builder/Screenshot',
-        __DIR__.'/../src/Builder/Behaviors',
-        __DIR__,
-        __DIR__.'/../README.md',
-        __DIR__.'/../src/DependencyInjection/Configuration.php',
+        'src/Builder/Pdf',
+        'src/Builder/Screenshot',
+        'src/Builder/Behaviors',
+        'docs',
+        'README.md',
+        'src/DependencyInjection/Configuration.php',
     ];
 
-    public function validate(OutputInterface $output, SymfonyStyle $io): int
+    public function validate(OutputInterface $output, SymfonyStyle $io, string|null $diffBase = null): int
     {
-        $progressBar = new ProgressIndicator($output);
-        $progressBar->start('Processing...');
-
         $urls = [];
         $files = $this->getFiles(self::DIR_AND_FILES_TO_CHECK);
         foreach ($files as $file) {
-            array_push($urls, ...$this->extractUrls($file));
+            array_push($urls, ...$this->extractUrls($file->getExtension(), file_get_contents($file->getPathname())));
         }
+
+        if (null !== $diffBase) {
+            $urls = array_diff($urls, $this->extractBaseUrls($diffBase));
+            if ([] === $urls) {
+                $io->success(\sprintf('No external link added since "%s".', $diffBase));
+
+                return Command::SUCCESS;
+            }
+        }
+
+        $progressBar = new ProgressIndicator($output);
+        $progressBar->start('Processing...');
 
         // Fetch each page once, whatever the number of anchors pointing to it.
         $urlsByPage = [];
@@ -96,6 +110,7 @@ class ValidateUrlDoc
     private function getFiles(array $paths): Generator
     {
         foreach ($paths as $path) {
+            $path = self::ROOT_DIR.'/'.$path;
             if (is_file($path)) {
                 $splInfo = new SplFileInfo($path);
                 if (!\in_array($splInfo->getExtension(), self::AVAILABLE_EXTENSIONS, true)) {
@@ -115,13 +130,45 @@ class ValidateUrlDoc
         }
     }
 
-    private function extractUrls(SplFileInfo $file): array
+    /**
+     * URLs found in the watched files at the merge base of $diffBase and HEAD.
+     */
+    private function extractBaseUrls(string $diffBase): array
     {
-        $content = file_get_contents($file->getPathname());
+        $mergeBase = trim($this->git('merge-base', $diffBase, 'HEAD'));
 
+        $urls = [];
+        $paths = explode("\n", trim($this->git('ls-tree', '-r', '--name-only', $mergeBase, '--', ...self::DIR_AND_FILES_TO_CHECK)));
+        foreach ($paths as $path) {
+            $extension = pathinfo($path, \PATHINFO_EXTENSION);
+            if (\in_array($extension, self::AVAILABLE_EXTENSIONS, true)) {
+                array_push($urls, ...$this->extractUrls($extension, $this->git('show', "{$mergeBase}:{$path}")));
+            }
+        }
+
+        return $urls;
+    }
+
+    private function git(string ...$arguments): string
+    {
+        $process = proc_open(['git', '-C', self::ROOT_DIR, ...$arguments], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
+        $stdout = stream_get_contents($pipes[1]);
+        $stderr = stream_get_contents($pipes[2]);
+        fclose($pipes[1]);
+        fclose($pipes[2]);
+
+        if (0 !== proc_close($process)) {
+            throw new RuntimeException(\sprintf('"git %s" failed: %s', implode(' ', $arguments), trim($stderr)));
+        }
+
+        return $stdout;
+    }
+
+    private function extractUrls(string $extension, string $content): array
+    {
         // https://regex101.com/r/t5uiUp/1
         // https://regex101.com/r/p62cij/1
-        match ($file->getExtension()) {
+        match ($extension) {
             'php' => preg_match_all('/(?:@see\s+|->info\([^)]*)(https?:\/\/[^\s\'")]+)(?:[^)]*\))?/', $content, $matches),
             'md' => preg_match_all('/\[[^\]]+\]\((https?:\/\/[^\s\*)]+)\)/', $content, $matches),
         };
@@ -150,8 +197,9 @@ class ValidateUrlDoc
 
 $application = new Application();
 $application->register('check')
-    ->setCode(static function (OutputInterface $output, SymfonyStyle $io) {
-        return (new ValidateUrlDoc())->validate($output, $io);
+    ->addOption('diff-base', null, InputOption::VALUE_REQUIRED, 'Only check the links added since the merge base of this ref and HEAD, e.g. "origin/1.x".')
+    ->setCode(static function (InputInterface $input, OutputInterface $output, SymfonyStyle $io) {
+        return (new ValidateUrlDoc())->validate($output, $io, $input->getOption('diff-base'));
     })
 ;
 
