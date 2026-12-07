@@ -1,12 +1,10 @@
 name: 'Doc URLS test'
 
 on:
-  push:
-    branches: [ 'main', '1.x' ]
   pull_request:
     branches: [ 'main', '1.x' ]
   schedule:
-    - cron: '0 1 1 * *'
+    - cron: '0 1 * * 1'
 
 jobs:
 
@@ -17,12 +15,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # HEAD is the merge commit of the pull request, HEAD^1 the tip of its base branch.
+          fetch-depth: 2
 
       - name: 'Validate URLS into PhpDoc'
         uses: dagger/dagger-for-github@27b130bf0f79a7f6fbbbe0fbca6760dc9bb40a77 # v8.4.1
         with:
           version: 'latest'
-          call: 'test validate-url-doc'
+          # Pull requests only check the links they add; the scheduled run checks them all.
+          call: ${{ github.event_name == 'pull_request' && 'test validate-url-doc --diff-base=HEAD^1' || 'test validate-url-doc' }}
           dagger-flags: '--silent'
         env:
           DAGGER_NO_NAG: '1' # zizmor: ignore[excessive-permissions]
