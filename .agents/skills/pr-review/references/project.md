@@ -18,7 +18,7 @@ The test suite runs in containers through Dagger, with the commands of `AGENTS.m
 
 ## Completeness
 
-- A builder option also needs its test in the matching `tests/Builder/Behaviors/*TestCaseTrait.php` and the builder pages regenerated. The CI fails when they are stale.
+- A builder option also needs its test in the matching `tests/Builder/Behaviors/**/*TestCaseTrait.php` and the builder pages regenerated. The CI fails when they are stale.
 - A new builder is complete with everything the "A builder maps to a Gotenberg route" rule of `AGENTS.md` lists, plus its own test and its entries in `tests/DependencyInjection/`.
 
 ## Observability

@@ -40,4 +40,4 @@ The milestone is the one of the next minor version when the fix ships from the s
 
 ## Where a fix goes
 
-A test for a builder option lives in the matching `tests/Builder/Behaviors/*TestCaseTrait.php`, a test for one builder in `tests/Builder/Pdf/` or `tests/Builder/Screenshot/`.
+A test for a builder option lives in the matching `tests/Builder/Behaviors/**/*TestCaseTrait.php`, a test for one builder in `tests/Builder/Pdf/` or `tests/Builder/Screenshot/`.

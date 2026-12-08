@@ -40,7 +40,7 @@ One row per changelog entry:
 - **In the bundle**: search `src/` for the exact field name and the route. Supported, partly supported, missing, or not applicable.
 - **Action**: an option on a behaviour trait, a new builder, a deprecation, a line of documentation, or nothing. A server-side change usually needs nothing.
 
-Show the table to the user before you write code. When no entry needs code, which is the usual case of a patch release, say so and stop there: no worktree, no checks. Otherwise go on with the entries that follow an existing pattern, such as a field on a trait that exists. Stop and ask for the ones that need a decision: the public API of a new builder, a change that breaks or deprecates something, a field that Gotenberg accepts but does not use yet.
+Show the table to the user before you write code. When they only asked what the release changes, stop there and offer to implement. When no entry needs code, which is the usual case of a patch release, say so and stop there: no worktree, no checks. Otherwise go on with the entries that follow an existing pattern, such as a field on a trait that exists. Stop and ask for the ones that need a decision: the public API of a new builder, a change that breaks or deprecates something, a field that Gotenberg accepts but does not use yet.
 
 ## 4. Implement
 
@@ -56,8 +56,8 @@ git worktree add --no-track -b <new-branch> <dir> <remote>/<branch>
 - **A new route** follows the "A builder maps to a Gotenberg route" rule. Write the introduction of its documentation page by hand above `<!-- AUTO-GENERATED:START -->`: the generator only writes below it.
 - **A changed default or a removed field** is a backward compatibility question before it is code: keep the previous behaviour for whoever runs an older Gotenberg, and deprecate what goes away.
 - **The upgrade guide** follows the "Upgrade guide" rule of `AGENTS.md`, in the same commit as the change. A new route adds a method to `GotenbergPdfInterface` or `GotenbergScreenshotInterface`: that is an entry under "Breaking changes". A deprecation gets its entry with the replacement in a `diff` block. A new field alone needs none.
-- **Tests**: the option in the matching `tests/Builder/Behaviors/*TestCaseTrait.php`, a new builder in its own test and in `tests/DependencyInjection/`.
-- **Checks**: before each commit, the code style fix and what `AGENTS.md` asks before a commit. Before you report, the run on the oldest Symfony that `AGENTS.md` lists.
+- **Tests**: the option in the matching `tests/Builder/Behaviors/**/*TestCaseTrait.php`, a new builder in its own test and in `tests/DependencyInjection/`.
+- **Checks**: before each commit, what `AGENTS.md` asks before a commit. Before you report, the run on the oldest Symfony and PHP that `AGENTS.md` lists.
 
 ## 5. Report
 

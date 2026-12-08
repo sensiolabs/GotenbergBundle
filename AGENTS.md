@@ -35,12 +35,12 @@ Run `dagger develop` once, then:
 - `dagger --auto-apply call php-cs-fixer fix`
 - `dagger --auto-apply call generate-docs`
 - `dagger call test all`: PHPUnit, PHPStan and the dependency check on the latest stable Symfony
-- `dagger call test --symfony-version '6.4.*' --php-version '8.2' all`: the same on the oldest Symfony
+- `dagger call test --symfony-version '6.4.*' --php-version '8.1' all`: the same on the oldest Symfony and PHP
 - `dagger call tests-matrix all`: the whole matrix, which is slow
 
 `php-cs-fixer fix` and `generate-docs` return a change set, which `--auto-apply` writes to the working tree without asking. `CONTRIBUTING.md` lists the other functions and their flags.
 
-Before committing: `dagger --auto-apply call generate-docs`, then `dagger call test all`.
+Before committing: `dagger --auto-apply call php-cs-fixer fix`, `dagger --auto-apply call generate-docs`, then `dagger call test all`, plus `dagger call test validate-url-doc` when a URL changed in a docblock or in the documentation.
 
 A fresh worktree has no `vendor/`, and the Dagger module does not hand it out. To read the source of a dependency, use a checkout that has it installed or the dependency's own repository, and name the version read.
 
@@ -52,7 +52,7 @@ A fresh worktree has no `vendor/`, and the Dagger module does not hand it out. T
 - **A builder maps to a Gotenberg route.** It has its `ENDPOINT`, its service in `config/builder_pdf.php` or `config/builder_screenshot.php` (with `share(false)`), a `registerBuilder()` call in `SensiolabsGotenbergBundle`, its method on `GotenbergPdfInterface` or `GotenbergScreenshotInterface`, on the implementation and on the traceable wrapper of `src/Debug/`, and its page in `docs/`.
 - **Generated documentation.** The builder pages of `docs/pdf/` and `docs/screenshot/` come from `dagger --auto-apply call generate-docs`: the whole page, or the part below `<!-- AUTO-GENERATED:START -->`. Change the docblock and regenerate, never edit the output.
 - **Streaming.** A document travels chunk by chunk through generators: nothing loads a whole document in memory.
-- **Logger.** It is optional: `getLogger()?->…`, with PSR-3 placeholders and a context array.
+- **Logger.** It is optional, so every call is null-safe: `getLogger()?->…` in a builder, `$this->logger?->…` in a processor, which receives it through its constructor. PSR-3 placeholders and a context array.
 - **No `assert()`.** Narrow a type by restructuring the code, or with `instanceof` and a `LogicException`.
 - **PHPStan ignores.** One that depends on the Symfony version goes in `phpstan-<major.minor>.dist.neon`. An ignore that no longer matches must keep failing.
 - **Markdown.** One paragraph or list item per line, no hard wrap.
@@ -72,4 +72,4 @@ A fresh worktree has no `vendor/`, and the Dagger module does not hand it out. T
 - `issue-triage`: check whether an issue is confirmed, incomplete, already fixed or something else, then offer the fix in a dedicated worktree.
 - `gotenberg-release`: read the changelog of a Gotenberg release and implement what the bundle misses, in a dedicated worktree.
 - None of them writes anything on GitHub unless the user asks.
-- Claude Code only reads `.claude/skills/`: link a skill there with `ln -s ../../.agents/skills/<name> .claude/skills/<name>`.
+- Claude Code only reads `.claude/skills/`: link a skill there with `mkdir -p .claude/skills && ln -s ../../.agents/skills/<name> .claude/skills/<name>`.

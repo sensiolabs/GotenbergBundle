@@ -1,6 +1,6 @@
 ---
 name: pr-review
-description: Review a GitHub pull request privately. Strictly read-only on GitHub, an effort sized to what the change puts at stake, independent reviewers working lens by lens (correctness, backward compatibility, side effects, completeness, logging, release notes, security, performance and memory, design fit, wildcard), an adversarial check of the serious findings, a single report in the conversation in the user's language, then an offer to apply the fixes in a dedicated worktree. Use when the user asks to review a pull request, gives a pull request link or number to assess, or asks whether a pull request is safe to merge.
+description: Review a GitHub pull request privately. Strictly read-only on GitHub, an effort sized to what the change puts at stake, independent reviewers working lens by lens (correctness, backward compatibility, side effects, completeness, observability, release notes, security, performance and memory, design fit, wildcard), an adversarial check of the serious findings, a single report in the conversation in the user's language, then an offer to apply the fixes in a dedicated worktree. Use when the user asks to review a pull request, gives a pull request link or number to assess, or asks whether a pull request is safe to merge.
 compatibility: Needs git and read access to the pull request (GitHub CLI `gh` or an equivalent tool). Uses sub-agents and model selection when the agent offers them, and works without.
 ---
 
@@ -20,7 +20,7 @@ Review one pull request through independent lenses, challenge the findings, and 
 ## 1. Gather
 
 - **The pull request**: title, description, author, base branch, head commit, changed files, labels, milestone, linked issues, CI checks, existing reviews and comments, and the labels and milestone of each linked issue. With the `gh` CLI, for instance: `gh pr view <pr> --json number,title,body,author,baseRefName,headRefOid,isCrossRepository,files,labels,milestone,closingIssuesReferences,statusCheckRollup,reviews,comments`.
-- **The code**: fetch the base and the head from the remote that hosts the pull request, then check the head commit out in a throwaway detached worktree outside the user's checkout (follow the user's worktree convention when they have one).
+- **The code**: fetch the base and the head from the remote that hosts the pull request, then check the head commit out in a throwaway detached worktree outside your working directory, where an agent may load the instruction files it finds. Follow the user's worktree convention only when it leads outside.
 
   ```shell
   git fetch <remote> <base-branch> pull/<number>/head
@@ -67,7 +67,7 @@ Start the reviewers in parallel, one sub-agent each. Give each of them:
 - the section of each of its lenses, word for word, and what `references/project.md` says to hand over for them;
 - the worktree path, the base and head commits, and the diff command;
 - what its `Context` line allows: `full` adds the pull request's title, description, linked issues and discussion; `code-only` gets nothing the author or anyone else wrote about the change, your own summary included, and is told to read neither the pull request, nor an issue, nor a commit message (no `git log`);
-- its limits: the shared worktree is read-only, and a proof that needs a new file goes in a scratch copy of its own (`git worktree add -q --detach <its own directory> <head-commit>`), removed afterwards;
+- its limits: the shared worktree is read-only, and a proof that needs a new file goes in a scratch copy of its own, outside the working directory too (`git worktree add -q --detach <its own directory> <head-commit>`), removed afterwards;
 - its budget: read what its lenses need, run the sandbox only to prove a finding it would otherwise report as unverified, three runs at most, stop at the first proof, and answer in under 350 words per lens;
 - where to read the source of a dependency that the worktree does not hold, never from memory, and to name the version it read;
 - the answer format below.
