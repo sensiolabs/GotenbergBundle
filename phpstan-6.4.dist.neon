@@ -2,6 +2,8 @@ includes:
 	- phpstan.dist.neon
 
 parameters:
+	# The lowest PHP version Symfony 6.4 supports.
+	phpVersion: 80100
 	ignoreErrors:
 		-
 			message: '#^PHPDoc tag @return contains generic type Symfony\\Component\\Config\\Definition\\Builder\\ArrayNodeDefinition\<null\> but class Symfony\\Component\\Config\\Definition\\Builder\\ArrayNodeDefinition is not generic\.$#'

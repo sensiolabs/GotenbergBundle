@@ -2,5 +2,5 @@ includes:
 	- phpstan.dist.neon
 
 parameters:
-	# Lowest Symfony version analysed: it checks the code against the PHP 8.1 floor of composer.json.
-	phpVersion: 80100
+	# The lowest PHP version Symfony 7.4 supports.
+	phpVersion: 80200

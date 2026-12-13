@@ -5,7 +5,7 @@ services:
 			- phpstan.methods.alwaysUsedMethodExtension
 
 parameters:
-	# PHP 8.4, as Symfony 8 requires: a lower Symfony version overrides it in its own file.
+	# The lowest PHP version Symfony 8 supports; a lower Symfony version sets its own in its file.
 	phpVersion: 80400
 	bootstrapFiles:
 		- phpstan-bootstrap.php
