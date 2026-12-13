@@ -1,0 +1,6 @@
+includes:
+	- phpstan.dist.neon
+
+parameters:
+	# The lowest PHP version Symfony 7.4 supports.
+	phpVersion: 80200
