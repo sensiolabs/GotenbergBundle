@@ -92,7 +92,7 @@ class GotenbergBundle
         string $minimumStability = 'stable',
         Container|null $phpContainer = null,
     ): Container {
-        ['php' => $phpVersion, 'symfony' => $symfonyVersion] = $this->resolveVersions($phpVersion, $symfonyVersion);
+        ['php' => $phpVersion, 'symfony' => $symfonyVersion] = $this->resolveVersions($source, $phpVersion, $symfonyVersion);
 
         $phpContainer ??= $this->phpContainer($source, $phpVersion);
 
@@ -119,7 +119,26 @@ class GotenbergBundle
     }
 
     /**
-     * Builds the matrix from the maintained Symfony versions (symfony.com) and the PHP versions
+     * Lists, from the lowest to the highest, the supported Symfony versions (symfony.com) and,
+     * among those that only get security fixes, the ones composer.json still allows.
+     *
+     * @param array<string, mixed> $symfony
+     *
+     * @return list<string>
+     */
+    private function getSymfonyVersions(Directory $source, array $symfony): array
+    {
+        $composerSymfonyConstraint = json_decode($source->file('composer.json')->contents(), associative: true)['require']['symfony/http-kernel'];
+
+        return [
+            // e.g. "^6.4 || ^7.0 || ^8.0" in composer.json and ["5.4", "6.4"] on symfony.com give 6.4.
+            ...$this->filterVersions($symfony['security_maintained_versions'], $composerSymfonyConstraint),
+            ...$symfony['supported_versions'],
+        ];
+    }
+
+    /**
+     * Builds the matrix from the Symfony versions of getSymfonyVersions(), the next one, and the PHP versions
      * between the bundle minimum (composer.json) and the latest active one (php.net).
      *
      * @return list<array{name: string, symfony-version: string, php: string, minimum-stability: string, allow-failure: bool}>
@@ -143,7 +162,7 @@ class GotenbergBundle
         preg_match('#^\d+\.\d+#', $symfony['symfony_versions']['next'], $nextSymfonyVersion);
 
         $matrix = [];
-        foreach (array_unique([...$symfony['supported_versions'], $nextSymfonyVersion[0]]) as $symfonyVersion) {
+        foreach (array_unique([...$this->getSymfonyVersions($source, $symfony), $nextSymfonyVersion[0]]) as $symfonyVersion) {
             $isNext = $nextSymfonyVersion[0] === $symfonyVersion;
             // "8.4.0" -> "8.4"
             preg_match('#^\d+\.\d+#', $symfony['min_php_requirements'][$symfonyVersion], $minPhpVersion);
@@ -193,7 +212,7 @@ class GotenbergBundle
      *
      * @return array{php: string, symfony: string}
      */
-    private function resolveVersions(string|null $phpVersion, string|null $symfonyVersion): array
+    private function resolveVersions(Directory $source, string|null $phpVersion, string|null $symfonyVersion): array
     {
         $phpVersion = null !== $phpVersion ? trim($phpVersion) : null;
         $symfonyVersion = null !== $symfonyVersion ? trim($symfonyVersion) : null;
@@ -211,9 +230,8 @@ class GotenbergBundle
         } elseif (null === $phpVersion) {
             $symfonyMinorVersion = $symfony['latest_stable_version'];
         } else {
-            // supported_versions is sorted from the lowest to the highest version.
             $versions = array_filter(
-                $symfony['supported_versions'],
+                $this->getSymfonyVersions($source, $symfony),
                 static function (string $version) use ($symfony, $phpVersion): bool {
                     // "8.4.0" -> "8.4", as version_compare('8.4', '8.4.0') returns -1.
                     preg_match('#^\d+\.\d+#', $symfony['min_php_requirements'][$version], $matches);
