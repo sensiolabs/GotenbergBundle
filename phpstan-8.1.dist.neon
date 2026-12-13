@@ -1,6 +1,0 @@
-includes:
-	- phpstan.dist.neon
-
-parameters:
-	# Symfony 8 requires PHP 8.4: its code does not parse as the PHP 8.1 of phpstan.dist.neon.
-	phpVersion: 80400

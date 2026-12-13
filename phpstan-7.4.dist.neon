@@ -1,0 +1,6 @@
+includes:
+	- phpstan.dist.neon
+
+parameters:
+	# Lowest Symfony version analysed: it checks the code against the PHP 8.1 floor of composer.json.
+	phpVersion: 80100
