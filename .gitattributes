@@ -1,4 +1,5 @@
 /.git* export-ignore
+/.agents export-ignore
 /.dagger export-ignore
 /.github export-ignore
 /bin export-ignore
