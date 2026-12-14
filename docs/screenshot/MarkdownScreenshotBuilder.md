@@ -161,6 +161,7 @@ class YourController
 - [header](#headerstring-template-array-context)
 - [headerFile](#headerfilestring-path)
 - [headerRaw](#headerrawstring-html)
+- [lazy](#lazybool-lazy)
 - [emulatedMediaFeatures](#emulatedmediafeaturesarray-emulatedmediafeatures)
 - [failOnConsoleExceptions](#failonconsoleexceptionsbool-bool)
 - [failOnConsoleMessageTypes](#failonconsolemessagetypesarray-types)
@@ -671,6 +672,18 @@ HTML file containing the header.<br />
 > Deprecated since sensiolabs/gotenberg-bundle 1.5, Gotenberg does not read headers on screenshot routes. It will be removed in 2.0.
 
 The raw html string to use as the page header.<br />
+
+### lazy(bool \$lazy)
+Only render templates when the HTTP request is sent, streaming the HTML chunk by chunk to keep memory usage<br />minimal. Rendering errors are then thrown during the request instead of when calling this method.<br />
+
+```php
+return $gotenberg
+    // Your builder call as ->html() and the rest of your configuration code
+    ->lazy()
+    ->generate()
+    ->stream()
+;
+```
 
 
 ### emulatedMediaFeatures(array \$emulatedMediaFeatures)
