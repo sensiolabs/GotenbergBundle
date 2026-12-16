@@ -4,8 +4,8 @@
 use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Helper\ProgressIndicator;
+use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DomCrawler\Crawler;
@@ -20,7 +20,7 @@ class ValidateUrlDoc
 
     private const ROOT_DIR = __DIR__.'/..';
 
-    /** Relative to ROOT_DIR, so the same list can be read from git. */
+    /** Relative to ROOT_DIR, like the files given on the command line. */
     private const DIR_AND_FILES_TO_CHECK = [
         'src/Builder/Pdf',
         'src/Builder/Screenshot',
@@ -30,25 +30,25 @@ class ValidateUrlDoc
         'src/DependencyInjection/Configuration.php',
     ];
 
-    public function validate(OutputInterface $output, SymfonyStyle $io, string|null $diffBase = null): int
+    /**
+     * @param list<string> $files relative to the project root; all the watched files when empty
+     */
+    public function validate(OutputInterface $output, SymfonyStyle $io, array $files = []): int
     {
-        $urls = [];
-        $files = $this->getFiles(self::DIR_AND_FILES_TO_CHECK);
-        foreach ($files as $file) {
-            array_push($urls, ...$this->extractUrls($file->getExtension(), file_get_contents($file->getPathname())));
-        }
+        $paths = [] === $files ? self::DIR_AND_FILES_TO_CHECK : array_filter($files, $this->isWatched(...));
+        if ([] === $paths) {
+            $io->success('None of the given files is checked for external links.');
 
-        if (null !== $diffBase) {
-            $urls = array_diff($urls, $this->extractBaseUrls($diffBase));
-            if ([] === $urls) {
-                $io->success(\sprintf('No external link added since "%s".', $diffBase));
-
-                return Command::SUCCESS;
-            }
+            return Command::SUCCESS;
         }
 
         $progressBar = new ProgressIndicator($output);
         $progressBar->start('Processing...');
+
+        $urls = [];
+        foreach ($this->getFiles($paths) as $file) {
+            array_push($urls, ...$this->extractUrls($file));
+        }
 
         // Fetch each page once, whatever the number of anchors pointing to it.
         $urlsByPage = [];
@@ -107,6 +107,21 @@ class ValidateUrlDoc
         return Command::SUCCESS;
     }
 
+    private function isWatched(string $file): bool
+    {
+        if (!\in_array(pathinfo($file, \PATHINFO_EXTENSION), self::AVAILABLE_EXTENSIONS, true)) {
+            return false;
+        }
+
+        foreach (self::DIR_AND_FILES_TO_CHECK as $watched) {
+            if ($file === $watched || str_starts_with($file, $watched.'/')) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private function getFiles(array $paths): Generator
     {
         foreach ($paths as $path) {
@@ -130,45 +145,13 @@ class ValidateUrlDoc
         }
     }
 
-    /**
-     * URLs found in the watched files at the merge base of $diffBase and HEAD.
-     */
-    private function extractBaseUrls(string $diffBase): array
+    private function extractUrls(SplFileInfo $file): array
     {
-        $mergeBase = trim($this->git('merge-base', $diffBase, 'HEAD'));
+        $content = file_get_contents($file->getPathname());
 
-        $urls = [];
-        $paths = explode("\n", trim($this->git('ls-tree', '-r', '--name-only', $mergeBase, '--', ...self::DIR_AND_FILES_TO_CHECK)));
-        foreach ($paths as $path) {
-            $extension = pathinfo($path, \PATHINFO_EXTENSION);
-            if (\in_array($extension, self::AVAILABLE_EXTENSIONS, true)) {
-                array_push($urls, ...$this->extractUrls($extension, $this->git('show', "{$mergeBase}:{$path}")));
-            }
-        }
-
-        return $urls;
-    }
-
-    private function git(string ...$arguments): string
-    {
-        $process = proc_open(['git', '-C', self::ROOT_DIR, ...$arguments], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
-        $stdout = stream_get_contents($pipes[1]);
-        $stderr = stream_get_contents($pipes[2]);
-        fclose($pipes[1]);
-        fclose($pipes[2]);
-
-        if (0 !== proc_close($process)) {
-            throw new RuntimeException(\sprintf('"git %s" failed: %s', implode(' ', $arguments), trim($stderr)));
-        }
-
-        return $stdout;
-    }
-
-    private function extractUrls(string $extension, string $content): array
-    {
         // https://regex101.com/r/t5uiUp/1
         // https://regex101.com/r/p62cij/1
-        match ($extension) {
+        match ($file->getExtension()) {
             'php' => preg_match_all('/(?:@see\s+|->info\([^)]*)(https?:\/\/[^\s\'")]+)(?:[^)]*\))?/', $content, $matches),
             'md' => preg_match_all('/\[[^\]]+\]\((https?:\/\/[^\s\*)]+)\)/', $content, $matches),
         };
@@ -197,11 +180,12 @@ class ValidateUrlDoc
 
 $application = new Application();
 $application->register('check')
-    ->addOption('diff-base', null, InputOption::VALUE_REQUIRED, 'Only check the links added since the merge base of this ref and HEAD, e.g. "origin/1.x".')
+    ->addArgument('files', InputArgument::IS_ARRAY | InputArgument::OPTIONAL, 'Only check these files, relative to the project root (e.g. "README.md"). All the watched files when omitted.')
     ->setCode(static function (InputInterface $input, OutputInterface $output, SymfonyStyle $io) {
-        return (new ValidateUrlDoc())->validate($output, $io, $input->getOption('diff-base'));
+        return (new ValidateUrlDoc())->validate($output, $io, $input->getArgument('files'));
     })
 ;
 
-$application->setDefaultCommand('check');
+// Single command: the arguments are file names, not a command name.
+$application->setDefaultCommand('check', true);
 $application->run();

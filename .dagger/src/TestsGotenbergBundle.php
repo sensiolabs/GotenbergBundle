@@ -11,10 +11,13 @@ use Dagger\Attribute\ReturnsListOfType;
 use Dagger\Container;
 use function Amp\async;
 use function Amp\Future\await;
+use function Dagger\dag;
 
 #[DaggerObject]
 final class TestsGotenbergBundle
 {
+    private const UPSTREAM_REPOSITORY = 'https://github.com/sensiolabs/GotenbergBundle.git';
+
     private string $phpVersion;
     private string $symfonyVersion;
 
@@ -128,13 +131,25 @@ final class TestsGotenbergBundle
     #[DaggerFunction]
     #[Doc('Validate all URL docs.')]
     public function validateUrlDoc(
-        #[Doc('Only validate the URLs added since the merge base of this git ref and HEAD.')]
-        string|null $diffBase = null,
+        #[Doc('Only validate the files added or modified compared to this branch of the upstream repository.')]
+        string|null $targetBranch = null,
     ): string {
         $cmd = ['php', './docs/ValidateUrlDoc.php'];
 
-        if (null !== $diffBase) {
-            $cmd = [...$cmd, "--diff-base={$diffBase}"];
+        if (null !== $targetBranch) {
+            $changes = $this->symfonyContainer
+                ->directory('.')
+                ->withoutDirectory('vendor')
+                ->withoutDirectory('.git')
+                ->changes(dag()->git(self::UPSTREAM_REPOSITORY)->branch($targetBranch)->tree())
+            ;
+            $files = [...$changes->addedPaths(), ...$changes->modifiedPaths()];
+
+            if ([] === $files) {
+                return "No file changed compared to \"{$targetBranch}\".";
+            }
+
+            $cmd = [...$cmd, ...$files];
         }
 
         return $this->symfonyContainer
