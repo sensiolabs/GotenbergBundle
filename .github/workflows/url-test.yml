@@ -1,12 +1,10 @@
 name: 'Doc URLS test'
 
 on:
-  push:
-    branches: [ 'main', '1.x' ]
   pull_request:
     branches: [ 'main', '1.x' ]
   schedule:
-    - cron: '0 1 1 * *'
+    - cron: '0 1 * * 1'
 
 jobs:
 
@@ -22,7 +20,8 @@ jobs:
         uses: dagger/dagger-for-github@27b130bf0f79a7f6fbbbe0fbca6760dc9bb40a77 # v8.4.1
         with:
           version: 'latest'
-          call: 'test validate-url-doc'
+          # Pull requests only check the files they change; the scheduled run checks them all.
+          call: ${{ github.event_name == 'pull_request' && format('test validate-url-doc --target-branch={0}', github.base_ref) || 'test validate-url-doc' }}
           dagger-flags: '--silent'
         env:
           DAGGER_NO_NAG: '1' # zizmor: ignore[excessive-permissions]
