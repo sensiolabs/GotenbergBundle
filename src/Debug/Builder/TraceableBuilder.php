@@ -7,6 +7,7 @@ use Sensiolabs\GotenbergBundle\Builder\BuilderFileInterface;
 use Sensiolabs\GotenbergBundle\Builder\BuilderInterface;
 use Sensiolabs\GotenbergBundle\Builder\Result\GotenbergAsyncResult;
 use Sensiolabs\GotenbergBundle\Builder\Result\GotenbergFileResult;
+use Sensiolabs\GotenbergBundle\Exception\ClientException;
 use Symfony\Component\Stopwatch\Stopwatch;
 
 final class TraceableBuilder implements BuilderFileInterface, BuilderAsyncInterface
@@ -44,13 +45,21 @@ final class TraceableBuilder implements BuilderFileInterface, BuilderAsyncInterf
         $response = $this->inner->generate();
         $swEvent?->stop();
 
+        try {
+            $size = $response->getContentLength();
+            $fileName = $response->getFileName();
+        } catch (ClientException) {
+            // process() or stream() throws it again.
+            $size = $fileName = null;
+        }
+
         $this->files[] = [
             'type' => 'sync',
             'calls' => $this->calls,
             'time' => $swEvent?->getDuration(),
             'memory' => $swEvent?->getMemory(),
-            'size' => $response->getContentLength(),
-            'fileName' => $response->getFileName(),
+            'size' => $size,
+            'fileName' => $fileName,
         ];
 
         ++$this->totalGenerated;
