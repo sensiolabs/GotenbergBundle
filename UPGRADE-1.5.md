@@ -117,6 +117,10 @@ sent to Gotenberg is unchanged. All of them will be removed in 2.0.
     }
   ```
 
+* In debug mode, `generate()` no longer throws when Gotenberg cannot be reached. The `ClientException`
+  now comes from `process()` or `stream()`, as without debug. The profiler shows no size and no file
+  name for this request.
+
 * After a `GotenbergFileResult` throws a `ClientException`, each later call on it throws the same
   `ClientException` again. Before, the next call failed with an `Error` or returned values of the
   failed response.

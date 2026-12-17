@@ -17,7 +17,7 @@ use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 
 class TraceableBuilderTest extends TestCase
 {
-    public function testGenerateThrowsAClientExceptionOnTransportError(): void
+    public function testProcessThrowsTheClientExceptionOnTransportError(): void
     {
         $inner = new class implements BuilderFileInterface {
             public function generate(): GotenbergFileResult
@@ -29,8 +29,14 @@ class TraceableBuilderTest extends TestCase
             }
         };
 
+        $builder = new TraceableBuilder($inner, null);
+        $result = $builder->generate();
+
+        self::assertNull($builder->getFiles()[0]['size']);
+        self::assertNull($builder->getFiles()[0]['fileName']);
+
         try {
-            (new TraceableBuilder($inner, null))->generate();
+            $result->process();
             self::fail('A ClientException should have been thrown.');
         } catch (ClientException $e) {
             self::assertSame('Connection refused', $e->getMessage());
