@@ -9,6 +9,7 @@ use Sensiolabs\GotenbergBundle\Debug\TraceableGotenbergPdf;
 use Sensiolabs\GotenbergBundle\Debug\TraceableGotenbergScreenshot;
 use Sensiolabs\GotenbergBundle\Version\VersionFetcherInterface;
 use Symfony\Component\DependencyInjection\ServiceLocator;
+use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\DataCollector\DataCollector;
@@ -19,7 +20,23 @@ use Symfony\Component\VarDumper\Cloner\Data;
 
 final class GotenbergDataCollector extends DataCollector implements LateDataCollectorInterface
 {
-    private const MASKED_BODY_FIELDS = ['userPassword', 'ownerPassword', 'password'];
+    private const MASK = '******';
+
+    /**
+     * Keys of secret values, in the payload, the method calls and the configuration.
+     * Keep in sync with the #[\SensitiveParameter] parameters and the configuration nodes of the builders.
+     */
+    private const SECRET_KEYS = ['userPassword', 'ownerPassword', 'password', 'user_password', 'owner_password'];
+
+    /**
+     * Keys of HTTP headers. Header names stay visible, values are masked.
+     */
+    private const HEADERS_KEYS = ['headers', 'extraHttpHeaders', 'extra_http_headers', 'Gotenberg-Webhook-Extra-Http-Headers'];
+
+    /**
+     * Keys of values that the payload holds as JSON strings.
+     */
+    private const JSON_KEYS = ['extraHttpHeaders', 'cookies', 'downloadFrom', 'Gotenberg-Webhook-Extra-Http-Headers'];
 
     /**
      * @param ServiceLocator<TraceableBuilder|BuilderInterface> $builders
@@ -90,7 +107,7 @@ final class GotenbergDataCollector extends DataCollector implements LateDataColl
                 $this->data['files'][] = [
                     'builderClass' => $builder->getInner()::class,
                     'configuration' => [
-                        'default_options' => $this->cloneVar($this->defaultOptions[$type][$id] ?? []),
+                        'default_options' => $this->cloneVar($this->mask($this->defaultOptions[$type][$id] ?? [], $id)),
                     ],
                     'payload' => $this->cloneVar(
                         $this->maskPayload($this->traceableGotenbergClient->getPayload()[$this->getRequestCount()] ?? []),
@@ -130,11 +147,13 @@ final class GotenbergDataCollector extends DataCollector implements LateDataColl
     private function maskPayload(array $payload): array
     {
         foreach ($payload['body'] ?? [] as $index => $field) {
-            foreach (self::MASKED_BODY_FIELDS as $name) {
-                if (\array_key_exists($name, $field)) {
-                    $payload['body'][$index][$name] = '******';
-                }
+            foreach ($field as $name => $value) {
+                $payload['body'][$index][$name] = $this->mask($value, $name);
             }
+        }
+
+        foreach ($payload['headers'] ?? [] as $name => $value) {
+            $payload['headers'][$name] = $this->mask($value, $name);
         }
 
         return $payload;
@@ -152,18 +171,64 @@ final class GotenbergDataCollector extends DataCollector implements LateDataColl
         }
 
         foreach ((new \ReflectionMethod($class, $method))->getParameters() as $parameter) {
-            if ([] === $parameter->getAttributes(\SensitiveParameter::class)) {
-                continue;
-            }
+            $sensitive = [] !== $parameter->getAttributes(\SensitiveParameter::class);
 
             foreach ([$parameter->getPosition(), $parameter->getName()] as $key) {
-                if (\array_key_exists($key, $arguments)) {
-                    $arguments[$key] = '******';
+                if (!\array_key_exists($key, $arguments) || null === $arguments[$key]) {
+                    continue;
                 }
+
+                $arguments[$key] = $sensitive ? self::MASK : $this->mask($arguments[$key], $parameter->getName());
             }
         }
 
         return $arguments;
+    }
+
+    /**
+     * Replaces secret values with "******". Keeps the names of HTTP headers and cookies.
+     */
+    private function mask(mixed $value, int|string $key): mixed
+    {
+        if (null === $value) {
+            return null;
+        }
+
+        if (\in_array($key, self::SECRET_KEYS, true)) {
+            return self::MASK;
+        }
+
+        if (\is_string($value) && \in_array($key, self::JSON_KEYS, true)) {
+            $decoded = json_decode($value, true);
+
+            return \is_array($decoded) ? json_encode($this->mask($decoded, $key)) : $value;
+        }
+
+        if ($value instanceof Cookie) {
+            return $value->withValue(self::MASK);
+        }
+
+        if (!\is_array($value)) {
+            return $value;
+        }
+
+        if (\in_array($key, self::HEADERS_KEYS, true)) {
+            return array_map(static fn (): string => self::MASK, $value);
+        }
+
+        if ('cookie' === $key) {
+            return array_replace($value, ['value' => self::MASK]);
+        }
+
+        if ('cookies' === $key) {
+            return array_map(fn (mixed $cookie): mixed => $this->mask($cookie, 'cookie'), $value);
+        }
+
+        foreach ($value as $name => $item) {
+            $value[$name] = $this->mask($item, $name);
+        }
+
+        return $value;
     }
 
     /**
