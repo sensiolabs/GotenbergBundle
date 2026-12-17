@@ -23,8 +23,7 @@ final class GotenbergDataCollector extends DataCollector implements LateDataColl
     private const MASK = '******';
 
     /**
-     * Keys of secret values, in the payload, the method calls and the configuration.
-     * Keep in sync with the #[\SensitiveParameter] parameters and the configuration nodes of the builders.
+     * Keys of secret values, in the payload, the method calls (along with the #[\SensitiveParameter] parameters) and the configuration.
      */
     private const SECRET_KEYS = ['userPassword', 'ownerPassword', 'password', 'user_password', 'owner_password'];
 
