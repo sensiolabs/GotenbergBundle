@@ -117,6 +117,10 @@ sent to Gotenberg is unchanged. All of them will be removed in 2.0.
     }
   ```
 
+* After a `GotenbergFileResult` throws a `ClientException`, each later call on it throws the same
+  `ClientException` again. Before, the next call failed with an `Error` or returned values of the
+  failed response.
+
 ## Dependency Changes
 
 * Added `symfony/deprecation-contracts` to trigger the deprecations above.

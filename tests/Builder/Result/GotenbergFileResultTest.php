@@ -290,6 +290,24 @@ class GotenbergFileResultTest extends TestCase
         unset($fileResult);
     }
 
+    public function testClientExceptionIsThrownAgainOnTheNextCall(): void
+    {
+        $fileResult = $this->getFailingGotenbergFileResult(new MockResponse(info: ['error' => 'Connection refused']));
+
+        try {
+            $fileResult->getFileName();
+            self::fail('A ClientException should have been thrown.');
+        } catch (ClientException $e) {
+        }
+
+        try {
+            $fileResult->process();
+            self::fail('A ClientException should have been thrown again.');
+        } catch (ClientException $again) {
+            self::assertSame($e, $again);
+        }
+    }
+
     public function testClientExceptionIsKeptWhenTheStreamFailsBeforeItsFirstChunk(): void
     {
         $stream = new ResponseStream((static function (): \Generator {

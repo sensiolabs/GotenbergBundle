@@ -20,6 +20,8 @@ abstract class AbstractGotenbergResult
 
     private bool $executed = false;
 
+    private ClientException|null $exception = null;
+
     abstract protected function getResponse(): ResponseInterface;
 
     public function getStatusCode(): int
@@ -50,6 +52,10 @@ abstract class AbstractGotenbergResult
 
     protected function ensureExecution(): void
     {
+        if (null !== $this->exception) {
+            throw $this->exception;
+        }
+
         if ($this->executed) {
             return;
         }
@@ -61,10 +67,12 @@ abstract class AbstractGotenbergResult
             if (!\in_array($this->statusCode, [200, 204], true)) {
                 throw new ClientException($this->getResponse()->getContent(false), $this->statusCode);
             }
+        } catch (ClientException $e) {
+            throw $this->exception = $e;
         } catch (HttpExceptionInterface $e) {
-            throw new ClientException($this->getErrorMessage($e), $e->getCode(), $e);
+            throw $this->exception = new ClientException($this->getErrorMessage($e), $e->getCode(), $e);
         } catch (ExceptionInterface $e) {
-            throw new ClientException($e->getMessage(), $e->getCode(), $e);
+            throw $this->exception = new ClientException($e->getMessage(), $e->getCode(), $e);
         } finally {
             $this->executed = true;
         }
