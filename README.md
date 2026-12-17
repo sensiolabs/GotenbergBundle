@@ -325,6 +325,13 @@ Comes with a built-in profiler panel to help you during your development.
     <img src="./docs/images/profiler.dark.png" alt="SensioLabs Gotenberg Bundle profiler" width="100%" />
 </picture>
 
+The panel shows passwords, HTTP header values, cookie values and secrets from
+the bundle configuration as `******`. Header and cookie names stay visible.
+
+> [!WARNING]
+> The Symfony HTTP Client panel still shows the webhook extra headers in clear
+> text.
+
 ## Testing
 
 This bundle provides classes to assist with testing when using [PHPUnit](https://phpunit.de/).
