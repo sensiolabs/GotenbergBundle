@@ -71,5 +71,7 @@ A fresh worktree has no `vendor/`, and the Dagger module does not hand it out. T
 - `pr-review`: review a pull request privately, one lens at a time, then offer the fixes in a dedicated worktree.
 - `issue-triage`: check whether an issue is confirmed, incomplete, already fixed or something else, then offer the fix in a dedicated worktree.
 - `gotenberg-release`: read the changelog of a Gotenberg release and implement what the bundle misses, in a dedicated worktree.
+- `add-fields`: add form fields to existing Gotenberg routes, including configuration, normalization and tests.
+- `new-pdf-engine-builder`: implement a new PDF engine route, including service registration, tracing, tests and documentation.
 - None of them writes anything on GitHub unless the user asks.
 - Claude Code only reads `.claude/skills/`: link a skill there with `mkdir -p .claude/skills && ln -s ../../.agents/skills/<name> .claude/skills/<name>`.

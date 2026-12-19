@@ -52,8 +52,8 @@ git worktree add --no-track -b <new-branch> <dir> <remote>/<branch>
 ```
 
 - **One commit per changelog entry**, titled like the history: `feat: add <what> (release <minor version>)`. Each can then become its own pull request.
-- **A new field** follows the "An option maps to a Gotenberg form field" rule of `AGENTS.md`. Call `logWarningIfVersionIs('<', '<version>', …)` with the release that introduced it, and link `@see` to its page of the versioned documentation.
-- **A new route** follows the "A builder maps to a Gotenberg route" rule. Write the introduction of its documentation page by hand above `<!-- AUTO-GENERATED:START -->`: the generator only writes below it.
+- **A new field** follows the [add-fields](../add-fields/SKILL.md) skill and the "An option maps to a Gotenberg form field" rule of `AGENTS.md`. Call `logWarningIfVersionIs('<', '<version>', …)` with the release that introduced it, and link `@see` to its page of the versioned documentation.
+- **A new route** follows the "A builder maps to a Gotenberg route" rule. For PDF engine routes, follow the [new-pdf-engine-builder](../new-pdf-engine-builder/SKILL.md) skill. Write the introduction of its documentation page by hand above `<!-- AUTO-GENERATED:START -->`: the generator only writes below it.
 - **A changed default or a removed field** is a backward compatibility question before it is code: keep the previous behaviour for whoever runs an older Gotenberg, and deprecate what goes away.
 - **The upgrade guide** follows the "Upgrade guide" rule of `AGENTS.md`, in the same commit as the change. A new route adds a method to `GotenbergPdfInterface` or `GotenbergScreenshotInterface`: that is an entry under "Breaking changes". A deprecation gets its entry with the replacement in a `diff` block. A new field alone needs none.
 - **Tests**: the option in the matching `tests/Builder/Behaviors/**/*TestCaseTrait.php`, a new builder in its own test and in `tests/DependencyInjection/`.
