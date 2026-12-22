@@ -442,6 +442,11 @@ final class SensiolabsGotenbergExtensionTest extends KernelTestCase
 
         $dataCollector = $containerBuilder->getDefinition('sensiolabs_gotenberg.data_collector');
 
+        $dataCollectorBuilders = $dataCollector->getArguments()[3];
+        self::assertIsArray($dataCollectorBuilders);
+        self::assertSame(HtmlPdfBuilder::class, $dataCollectorBuilders['pdf']['html']);
+        self::assertSame(HtmlScreenshotBuilder::class, $dataCollectorBuilders['screenshot']['html']);
+
         $dataCollectorOptions = $dataCollector->getArguments()[5];
         self::assertEquals([
             'pdf' => [

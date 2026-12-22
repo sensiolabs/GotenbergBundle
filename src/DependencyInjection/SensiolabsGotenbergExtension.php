@@ -151,6 +151,7 @@ class SensiolabsGotenbergExtension extends Extension
         if ($container->getParameter('kernel.debug') === true) {
             $loader->load('debug.php');
             $container->getDefinition('sensiolabs_gotenberg.data_collector')
+                ->replaceArgument(3, $this->builderStack->getTypeReverseMapping())
                 ->replaceArgument(5, $defaultConfiguration['default_options'])
             ;
         }
