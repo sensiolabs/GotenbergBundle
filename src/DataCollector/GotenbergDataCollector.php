@@ -19,6 +19,13 @@ use Symfony\Component\VarDumper\Cloner\Data;
 
 final class GotenbergDataCollector extends DataCollector implements LateDataCollectorInterface
 {
+    private const MASK = '******';
+
+    /**
+     * Keys of secret values, in the payload and the configuration.
+     */
+    private const SECRET_KEYS = ['userPassword', 'ownerPassword', 'password', 'user_password', 'owner_password'];
+
     /**
      * @param ServiceLocator<TraceableBuilder|BuilderInterface> $builders
      * @param array<mixed>                                      $defaultOptions
@@ -88,10 +95,10 @@ final class GotenbergDataCollector extends DataCollector implements LateDataColl
                 $this->data['files'][] = [
                     'builderClass' => $builder->getInner()::class,
                     'configuration' => [
-                        'default_options' => $this->cloneVar($this->defaultOptions[$type][$id] ?? []),
+                        'default_options' => $this->cloneVar($this->maskSecrets($this->defaultOptions[$type][$id] ?? [])),
                     ],
                     'payload' => $this->cloneVar(
-                        $this->traceableGotenbergClient->getPayload()[$this->getRequestCount()] ?? [],
+                        $this->maskPayload($this->traceableGotenbergClient->getPayload()[$this->getRequestCount()] ?? []),
                     ),
                     'type' => $type,
                     'request_type' => $request['type'],
@@ -106,7 +113,7 @@ final class GotenbergDataCollector extends DataCollector implements LateDataColl
                             }
 
                             return $arg;
-                        }, $call['arguments']);
+                        }, $this->maskArguments($call['class'], $call['method'], $call['arguments']));
 
                         return [
                             'method' => $call['method'],
@@ -118,6 +125,62 @@ final class GotenbergDataCollector extends DataCollector implements LateDataColl
 
             $this->data['request_count'] += \count($builder->getFiles());
         }
+    }
+
+    /**
+     * @param array{'headers'?: array<string, mixed>, 'body'?: list<array<string, mixed>>} $payload
+     *
+     * @return array{'headers'?: array<string, mixed>, 'body'?: list<array<string, mixed>>}
+     */
+    private function maskPayload(array $payload): array
+    {
+        foreach ($payload['body'] ?? [] as $index => $field) {
+            $payload['body'][$index] = $this->maskSecrets($field);
+        }
+
+        return $payload;
+    }
+
+    /**
+     * @param array<mixed> $arguments
+     *
+     * @return array<mixed>
+     */
+    private function maskArguments(string $class, string $method, array $arguments): array
+    {
+        if (!method_exists($class, $method)) {
+            return $arguments;
+        }
+
+        foreach ((new \ReflectionMethod($class, $method))->getParameters() as $parameter) {
+            if ([] === $parameter->getAttributes(\SensitiveParameter::class)) {
+                continue;
+            }
+
+            foreach ([$parameter->getPosition(), $parameter->getName()] as $key) {
+                if (isset($arguments[$key])) {
+                    $arguments[$key] = self::MASK;
+                }
+            }
+        }
+
+        return $arguments;
+    }
+
+    /**
+     * @param array<mixed> $values
+     *
+     * @return array<mixed>
+     */
+    private function maskSecrets(array $values): array
+    {
+        foreach (self::SECRET_KEYS as $key) {
+            if (isset($values[$key])) {
+                $values[$key] = self::MASK;
+            }
+        }
+
+        return $values;
     }
 
     /**
@@ -151,7 +214,7 @@ final class GotenbergDataCollector extends DataCollector implements LateDataColl
      *      size: int<0, max>|null,
      *      fileName: string,
      *      configuration: array<string, array<mixed, mixed>>,
-     *      payload: array<string, array<mixed, mixed>>,
+     *      payload: Data,
      *      calls: list<array{
      *          method: string,
      *          stub: Data,
