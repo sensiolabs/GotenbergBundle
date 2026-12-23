@@ -10,6 +10,9 @@ use Sensiolabs\GotenbergBundle\Builder\Result\GotenbergFileResult;
 use Sensiolabs\GotenbergBundle\Debug\Client\TraceableGotenbergClient;
 use Symfony\Component\Stopwatch\Stopwatch;
 
+/**
+ * @internal
+ */
 final class TraceableBuilder implements BuilderFileInterface, BuilderAsyncInterface
 {
     /**

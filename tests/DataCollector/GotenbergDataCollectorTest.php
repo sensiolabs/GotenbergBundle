@@ -4,8 +4,10 @@ namespace Sensiolabs\GotenbergBundle\Tests\DataCollector;
 
 use PHPUnit\Framework\TestCase;
 use Sensiolabs\GotenbergBundle\Builder\BuilderAsyncInterface;
+use Sensiolabs\GotenbergBundle\Builder\BuilderFileInterface;
 use Sensiolabs\GotenbergBundle\Builder\Payload;
 use Sensiolabs\GotenbergBundle\Builder\Result\GotenbergAsyncResult;
+use Sensiolabs\GotenbergBundle\Builder\Result\GotenbergFileResult;
 use Sensiolabs\GotenbergBundle\Client\GotenbergClientInterface;
 use Sensiolabs\GotenbergBundle\DataCollector\GotenbergDataCollector;
 use Sensiolabs\GotenbergBundle\Debug\Builder\TraceableBuilder;
@@ -52,7 +54,7 @@ final class GotenbergDataCollectorTest extends TestCase
         // The order of the generations is not the order of the creations.
         $screenshot->generateAsync();
         $secondPdf->generateAsync();
-        $firstPdf->generateAsync();
+        $firstPdf->generate();
         $firstPdf->generateAsync();
 
         $collector->collect(new Request(), new Response());
@@ -73,21 +75,34 @@ final class GotenbergDataCollectorTest extends TestCase
 
     private function createTraceableBuilder(TraceableGotenbergClient $client, string $url): TraceableBuilder
     {
-        $builder = new class($client, $url, $this->createStub(GotenbergAsyncResult::class)) implements BuilderAsyncInterface {
+        $builder = new class($client, $url, $this->createStub(GotenbergFileResult::class), $this->createStub(GotenbergAsyncResult::class)) implements BuilderFileInterface, BuilderAsyncInterface {
             private int $generations = 0;
 
             public function __construct(
                 private readonly GotenbergClientInterface $client,
                 private readonly string $url,
-                private readonly GotenbergAsyncResult $result,
+                private readonly GotenbergFileResult $fileResult,
+                private readonly GotenbergAsyncResult $asyncResult,
             ) {
+            }
+
+            public function generate(): GotenbergFileResult
+            {
+                $this->call();
+
+                return $this->fileResult;
             }
 
             public function generateAsync(): GotenbergAsyncResult
             {
-                $this->client->call('/forms/chromium/convert/url', new Payload([['url' => $this->url.'#'.++$this->generations]], []));
+                $this->call();
 
-                return $this->result;
+                return $this->asyncResult;
+            }
+
+            private function call(): void
+            {
+                $this->client->call('/forms/chromium/convert/url', new Payload([['url' => $this->url.'#'.++$this->generations]], []));
             }
         };
 

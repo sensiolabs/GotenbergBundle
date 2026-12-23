@@ -16,6 +16,9 @@ use Symfony\Component\VarDumper\Caster\ArgsStub;
 use Symfony\Component\VarDumper\Caster\CutArrayStub;
 use Symfony\Component\VarDumper\Cloner\Data;
 
+/**
+ * @internal
+ */
 final class GotenbergDataCollector extends DataCollector implements LateDataCollectorInterface
 {
     /**
