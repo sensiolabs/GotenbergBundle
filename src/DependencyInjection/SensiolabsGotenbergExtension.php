@@ -148,13 +148,6 @@ class SensiolabsGotenbergExtension extends Extension
             $container->removeDefinition('sensiolabs_gotenberg.http_kernel.stream_builder');
         }
 
-        if ($container->getParameter('kernel.debug') === true) {
-            $loader->load('debug.php');
-            $container->getDefinition('sensiolabs_gotenberg.data_collector')
-                ->replaceArgument(5, $defaultConfiguration['default_options'])
-            ;
-        }
-
         $container->registerForAutoconfiguration(BuilderInterface::class)
             ->addTag('sensiolabs_gotenberg.builder')
             ->setConfigurator(new Reference('sensiolabs_gotenberg.builder_configurator'))
@@ -184,6 +177,14 @@ class SensiolabsGotenbergExtension extends Extension
             ->replaceArgument(0, $this->builderStack->getConfigMapping())
             ->replaceArgument(1, $configValueMapping)
         ;
+
+        if ($container->getParameter('kernel.debug') === true) {
+            $loader->load('debug.php');
+            $container->getDefinition('sensiolabs_gotenberg.data_collector')
+                ->replaceArgument(3, $this->builderStack->getTypeReverseMapping())
+                ->replaceArgument(5, $configValueMapping)
+            ;
+        }
     }
 
     /**

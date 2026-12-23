@@ -8,7 +8,6 @@ use Sensiolabs\GotenbergBundle\Debug\Client\TraceableGotenbergClient;
 use Sensiolabs\GotenbergBundle\Debug\TraceableGotenbergPdf;
 use Sensiolabs\GotenbergBundle\Debug\TraceableGotenbergScreenshot;
 use Sensiolabs\GotenbergBundle\Version\VersionFetcherInterface;
-use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\DataCollector\DataCollector;
@@ -20,14 +19,14 @@ use Symfony\Component\VarDumper\Cloner\Data;
 final class GotenbergDataCollector extends DataCollector implements LateDataCollectorInterface
 {
     /**
-     * @param ServiceLocator<TraceableBuilder|BuilderInterface> $builders
-     * @param array<mixed>                                      $defaultOptions
+     * @param array<string, array<string, class-string<BuilderInterface>>> $builders       builder classes by type and name
+     * @param array<class-string<BuilderInterface>, array<mixed>>          $defaultOptions default options by builder class
      */
     public function __construct(
         private readonly VersionFetcherInterface $versionFetcher,
         private readonly TraceableGotenbergPdf $traceableGotenbergPdf,
         private readonly TraceableGotenbergScreenshot $traceableGotenbergScreenshot,
-        private readonly ServiceLocator $builders,
+        private readonly array $builders,
         private readonly TraceableGotenbergClient $traceableGotenbergClient,
         private readonly array $defaultOptions,
     ) {
@@ -41,23 +40,13 @@ final class GotenbergDataCollector extends DataCollector implements LateDataColl
         $this->data['request_count'] = 0;
         $this->data['builders'] = [];
 
-        foreach ($this->builders->getProvidedServices() as $id => $type) {
-            $builder = $this->builders->get($id);
-
-            if ($builder instanceof TraceableBuilder) {
-                $builder = $builder->getInner();
+        foreach ($this->builders as $type => $builders) {
+            foreach ($builders as $name => $class) {
+                $this->data['builders'][$type][$name] = [
+                    'class' => $class,
+                    'default_options' => $this->cloneVar($this->defaultOptions[$class] ?? []),
+                ];
             }
-
-            if (str_starts_with($id, '.sensiolabs_gotenberg.pdf_builder.')) {
-                [$id] = sscanf($id, '.sensiolabs_gotenberg.pdf_builder.%s');
-            } elseif (str_starts_with($id, '.sensiolabs_gotenberg.screenshot_builder.')) {
-                [$id] = sscanf($id, '.sensiolabs_gotenberg.screenshot_builder.%s') ?? [$id];
-            }
-
-            $this->data['builders'][$id] = [
-                'class' => $builder::class,
-                'default_options' => $this->defaultOptions[$id] ?? [],
-            ];
         }
     }
 
@@ -81,14 +70,16 @@ final class GotenbergDataCollector extends DataCollector implements LateDataColl
      */
     private function lateCollectFiles(array $builders, string $type): void
     {
-        foreach ($builders as [$id, $builder]) {
+        $defaultOptions = array_column($this->data['builders'][$type] ?? [], 'default_options', 'class');
+
+        foreach ($builders as [, $builder]) {
             foreach ($builder->getFiles() as $request) {
                 $this->data['request_total_time'] += $request['time'];
                 $this->data['request_total_size'] += $request['size'] ?? 0;
                 $this->data['files'][] = [
                     'builderClass' => $builder->getInner()::class,
                     'configuration' => [
-                        'default_options' => $this->cloneVar($this->defaultOptions[$type][$id] ?? []),
+                        'default_options' => $defaultOptions[$builder->getInner()::class] ?? $this->cloneVar([]),
                     ],
                     'payload' => $this->cloneVar(
                         $this->traceableGotenbergClient->getPayload()[$this->getRequestCount()] ?? [],
@@ -161,6 +152,14 @@ final class GotenbergDataCollector extends DataCollector implements LateDataColl
     public function getFiles(): array
     {
         return $this->data['files'] ?? [];
+    }
+
+    /**
+     * @return array<string, array<string, array{class: class-string<BuilderInterface>, default_options: Data}>>
+     */
+    public function getBuilders(): array
+    {
+        return $this->data['builders'] ?? [];
     }
 
     public function getRequestCount(): int

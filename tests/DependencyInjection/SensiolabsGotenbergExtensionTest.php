@@ -442,53 +442,54 @@ final class SensiolabsGotenbergExtensionTest extends KernelTestCase
 
         $dataCollector = $containerBuilder->getDefinition('sensiolabs_gotenberg.data_collector');
 
+        $dataCollectorBuilders = $dataCollector->getArguments()[3];
+        self::assertIsArray($dataCollectorBuilders);
+        self::assertSame(HtmlPdfBuilder::class, $dataCollectorBuilders['pdf']['html']);
+        self::assertSame(HtmlScreenshotBuilder::class, $dataCollectorBuilders['screenshot']['html']);
+
         $dataCollectorOptions = $dataCollector->getArguments()[5];
         self::assertEquals([
-            'pdf' => [
-                'html' => [
-                    'metadata' => [
-                        'Author' => 'SensioLabs HTML',
-                    ],
+            HtmlPdfBuilder::class => [
+                'metadata' => [
+                    'Author' => 'SensioLabs HTML',
                 ],
-                'url' => [
-                    'metadata' => [
-                        'Author' => 'SensioLabs URL',
-                    ],
-                ],
-                'markdown' => [
-                    'metadata' => [
-                        'Author' => 'SensioLabs MARKDOWN',
-                    ],
-                ],
-                'office' => [
-                    'metadata' => [
-                        'Author' => 'SensioLabs OFFICE',
-                    ],
-                ],
-                'merge' => [
-                    'metadata' => [
-                        'Author' => 'SensioLabs MERGE',
-                    ],
-                ],
-                'convert' => [
-                    'pdf_format' => 'PDF/A-2b',
-                ],
-                'split' => [
-                    'metadata' => [
-                        'Author' => 'SensioLabs SPLIT',
-                    ],
-                ],
-                'encrypt' => [],
-                'embed' => [],
-                'rotate' => [],
-                'optimize' => [],
-                'facturx' => [],
             ],
-            'screenshot' => [
-                'html' => [],
-                'url' => [],
-                'markdown' => [],
+            UrlPdfBuilder::class => [
+                'metadata' => [
+                    'Author' => 'SensioLabs URL',
+                ],
             ],
+            MarkdownPdfBuilder::class => [
+                'metadata' => [
+                    'Author' => 'SensioLabs MARKDOWN',
+                ],
+            ],
+            LibreOfficePdfBuilder::class => [
+                'metadata' => [
+                    'Author' => 'SensioLabs OFFICE',
+                ],
+            ],
+            MergePdfBuilder::class => [
+                'metadata' => [
+                    'Author' => 'SensioLabs MERGE',
+                ],
+            ],
+            ConvertPdfBuilder::class => [
+                'pdf_format' => 'PDF/A-2b',
+            ],
+            SplitPdfBuilder::class => [
+                'metadata' => [
+                    'Author' => 'SensioLabs SPLIT',
+                ],
+            ],
+            EncryptPdfBuilder::class => [],
+            EmbedPdfBuilder::class => [],
+            RotatePdfBuilder::class => [],
+            OptimizePdfBuilder::class => [],
+            FacturXPdfBuilder::class => [],
+            HtmlScreenshotBuilder::class => [],
+            UrlScreenshotBuilder::class => [],
+            MarkdownScreenshotBuilder::class => [],
         ], $dataCollectorOptions);
     }
 

@@ -209,4 +209,33 @@
         <tbody>
     </table>
     {% endfor %}
+    <h2>Builders</h2>
+    <table>
+        <thead>
+        <tr>
+            <th>Type</th>
+            <th>Name</th>
+            <th>Builder</th>
+            <th>Default options</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for type, builders in collector.builders %}
+            {% for name, builder in builders %}
+                <tr>
+                    <td class="font-normal">{{ type }}</td>
+                    <td class="font-normal">{{ name }}</td>
+                    <td class="font-normal">{{ builder.class|abbr_class }}</td>
+                    <td class="font-normal">
+                        {% if builder.default_options is empty %}
+                            <span class="text-muted">none</span>
+                        {% else %}
+                            {{ profiler_dump(builder.default_options, maxDepth=1) }}
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+        {% endfor %}
+        </tbody>
+    </table>
 {% endblock %}

@@ -8,7 +8,6 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 use Symfony\Component\DependencyInjection\Reference;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\abstract_arg;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
-use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_locator;
 
 return static function (ContainerConfigurator $container): void {
     $services = $container->services();
@@ -39,9 +38,9 @@ return static function (ContainerConfigurator $container): void {
             service('sensiolabs_gotenberg.version_fetcher'),
             service('sensiolabs_gotenberg.pdf'),
             service('sensiolabs_gotenberg.screenshot'),
-            tagged_locator('sensiolabs_gotenberg.builder'),
+            abstract_arg('All builder classes, by type and name, will be set by the extension.'),
             service('sensiolabs_gotenberg.client'),
-            abstract_arg('All default options will be set through the configuration.'),
+            abstract_arg('All default options, by builder class, will be set by the extension.'),
         ])
         ->tag('data_collector', ['template' => '@SensiolabsGotenberg/Collector/sensiolabs_gotenberg.html.twig', 'id' => 'sensiolabs_gotenberg'])
     ;
