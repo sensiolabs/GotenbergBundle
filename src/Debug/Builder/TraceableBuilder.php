@@ -7,12 +7,13 @@ use Sensiolabs\GotenbergBundle\Builder\BuilderFileInterface;
 use Sensiolabs\GotenbergBundle\Builder\BuilderInterface;
 use Sensiolabs\GotenbergBundle\Builder\Result\GotenbergAsyncResult;
 use Sensiolabs\GotenbergBundle\Builder\Result\GotenbergFileResult;
+use Sensiolabs\GotenbergBundle\Debug\Client\TraceableGotenbergClient;
 use Symfony\Component\Stopwatch\Stopwatch;
 
 final class TraceableBuilder implements BuilderFileInterface, BuilderAsyncInterface
 {
     /**
-     * @var list<array{'type': 'sync'|'async', 'time': float|null, 'memory': int|null, 'size': int<0, max>|null, 'fileName': string|null, 'calls': list<array{'method': string, 'class': class-string<BuilderInterface>, 'arguments': array<mixed>}>}>
+     * @var list<array{'type': 'sync'|'async', 'time': float|null, 'memory': int|null, 'size': int<0, max>|null, 'fileName': string|null, 'payload': array{'headers'?: array<string, mixed>, 'body'?: list<array<string, string>>}, 'calls': list<array{'method': string, 'class': class-string<BuilderInterface>, 'arguments': array<mixed>}>}>
      */
     private array $files = [];
 
@@ -28,6 +29,7 @@ final class TraceableBuilder implements BuilderFileInterface, BuilderAsyncInterf
     public function __construct(
         private readonly BuilderFileInterface|BuilderAsyncInterface $inner,
         private readonly Stopwatch|null $stopwatch,
+        private readonly TraceableGotenbergClient $client,
     ) {
     }
 
@@ -40,6 +42,8 @@ final class TraceableBuilder implements BuilderFileInterface, BuilderAsyncInterf
         $name = self::$count.'.'.$this->inner::class.'::'.__FUNCTION__;
         ++self::$count;
 
+        $payloadIndex = \count($this->client->getPayload());
+
         $swEvent = $this->stopwatch?->start($name, 'gotenberg.generate_pdf');
         $response = $this->inner->generate();
         $swEvent?->stop();
@@ -47,6 +51,7 @@ final class TraceableBuilder implements BuilderFileInterface, BuilderAsyncInterf
         $this->files[] = [
             'type' => 'sync',
             'calls' => $this->calls,
+            'payload' => $this->client->getPayload()[$payloadIndex] ?? [],
             'time' => $swEvent?->getDuration(),
             'memory' => $swEvent?->getMemory(),
             'size' => $response->getContentLength(),
@@ -67,6 +72,8 @@ final class TraceableBuilder implements BuilderFileInterface, BuilderAsyncInterf
         $name = self::$count.'.'.$this->inner::class.'::'.__FUNCTION__;
         ++self::$count;
 
+        $payloadIndex = \count($this->client->getPayload());
+
         $swEvent = $this->stopwatch?->start($name, 'gotenberg.generate_pdf');
         $response = $this->inner->generateAsync();
         $swEvent?->stop();
@@ -74,6 +81,7 @@ final class TraceableBuilder implements BuilderFileInterface, BuilderAsyncInterf
         $this->files[] = [
             'type' => 'async',
             'calls' => $this->calls,
+            'payload' => $this->client->getPayload()[$payloadIndex] ?? [],
             'time' => $swEvent?->getDuration(),
             'memory' => $swEvent?->getMemory(),
             'size' => null,
@@ -106,7 +114,7 @@ final class TraceableBuilder implements BuilderFileInterface, BuilderAsyncInterf
     }
 
     /**
-     * @return list<array{'type': 'sync'|'async', 'time': float|null, 'memory': int|null, 'size': int<0, max>|null, 'fileName': string|null, 'calls': list<array{'class': class-string<BuilderInterface>, 'method': string, 'arguments': array<mixed>}>}>
+     * @return list<array{'type': 'sync'|'async', 'time': float|null, 'memory': int|null, 'size': int<0, max>|null, 'fileName': string|null, 'payload': array{'headers'?: array<string, mixed>, 'body'?: list<array<string, string>>}, 'calls': list<array{'class': class-string<BuilderInterface>, 'method': string, 'arguments': array<mixed>}>}>
      */
     public function getFiles(): array
     {

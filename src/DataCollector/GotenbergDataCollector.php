@@ -4,7 +4,6 @@ namespace Sensiolabs\GotenbergBundle\DataCollector;
 
 use Sensiolabs\GotenbergBundle\Builder\BuilderInterface;
 use Sensiolabs\GotenbergBundle\Debug\Builder\TraceableBuilder;
-use Sensiolabs\GotenbergBundle\Debug\Client\TraceableGotenbergClient;
 use Sensiolabs\GotenbergBundle\Debug\TraceableGotenbergPdf;
 use Sensiolabs\GotenbergBundle\Debug\TraceableGotenbergScreenshot;
 use Sensiolabs\GotenbergBundle\Version\VersionFetcherInterface;
@@ -28,7 +27,6 @@ final class GotenbergDataCollector extends DataCollector implements LateDataColl
         private readonly TraceableGotenbergPdf $traceableGotenbergPdf,
         private readonly TraceableGotenbergScreenshot $traceableGotenbergScreenshot,
         private readonly ServiceLocator $builders,
-        private readonly TraceableGotenbergClient $traceableGotenbergClient,
         private readonly array $defaultOptions,
     ) {
     }
@@ -90,9 +88,7 @@ final class GotenbergDataCollector extends DataCollector implements LateDataColl
                     'configuration' => [
                         'default_options' => $this->cloneVar($this->defaultOptions[$type][$id] ?? []),
                     ],
-                    'payload' => $this->cloneVar(
-                        $this->traceableGotenbergClient->getPayload()[$this->getRequestCount()] ?? [],
-                    ),
+                    'payload' => $this->cloneVar($request['payload']),
                     'type' => $type,
                     'request_type' => $request['type'],
                     'time' => $request['time'],
