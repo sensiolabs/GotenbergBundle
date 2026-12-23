@@ -40,7 +40,6 @@ return static function (ContainerConfigurator $container): void {
             service('sensiolabs_gotenberg.pdf'),
             service('sensiolabs_gotenberg.screenshot'),
             tagged_locator('sensiolabs_gotenberg.builder'),
-            service('sensiolabs_gotenberg.client'),
             abstract_arg('All default options will be set through the configuration.'),
         ])
         ->tag('data_collector', ['template' => '@SensiolabsGotenberg/Collector/sensiolabs_gotenberg.html.twig', 'id' => 'sensiolabs_gotenberg'])

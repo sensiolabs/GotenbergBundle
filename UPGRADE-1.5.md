@@ -4,6 +4,11 @@
 
 * `Sensiolabs\GotenbergBundle\GotenbergPdfInterface` new method `optimize` added
 * `Sensiolabs\GotenbergBundle\GotenbergPdfInterface` new method `facturX` added
+* `Sensiolabs\GotenbergBundle\Debug\Builder\TraceableBuilder::__construct()` has a new third argument
+  `TraceableGotenbergClient $client`, and `Sensiolabs\GotenbergBundle\DataCollector\GotenbergDataCollector::__construct()`
+  no longer has the `TraceableGotenbergClient $traceableGotenbergClient` argument. Both classes are now `@internal`:
+  the bundle creates them, there is nothing to do unless you create them yourself. The BC promise no longer covers
+  their public methods, the getters of the collector included.
 
 ## Deprecations
 
