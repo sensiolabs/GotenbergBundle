@@ -20,7 +20,7 @@ final class GotenbergDataCollector extends DataCollector implements LateDataColl
 {
     /**
      * @param array<string, array<string, class-string<BuilderInterface>>> $builders       builder classes by type and name
-     * @param array<mixed>                                                 $defaultOptions
+     * @param array<class-string<BuilderInterface>, array<mixed>>          $defaultOptions default options by builder class
      */
     public function __construct(
         private readonly VersionFetcherInterface $versionFetcher,
@@ -44,7 +44,7 @@ final class GotenbergDataCollector extends DataCollector implements LateDataColl
             foreach ($builders as $name => $class) {
                 $this->data['builders'][$type][$name] = [
                     'class' => $class,
-                    'default_options' => $this->cloneVar($this->defaultOptions[$type][$name] ?? []),
+                    'default_options' => $this->cloneVar($this->defaultOptions[$class] ?? []),
                 ];
             }
         }
@@ -70,17 +70,16 @@ final class GotenbergDataCollector extends DataCollector implements LateDataColl
      */
     private function lateCollectFiles(array $builders, string $type): void
     {
-        foreach ($builders as [$id, $builder]) {
-            // $id is a service ID when the builder comes from get().
-            $name = array_search($builder->getInner()::class, $this->builders[$type] ?? [], true) ?: $id;
+        $defaultOptions = array_column($this->data['builders'][$type] ?? [], 'default_options', 'class');
 
+        foreach ($builders as [, $builder]) {
             foreach ($builder->getFiles() as $request) {
                 $this->data['request_total_time'] += $request['time'];
                 $this->data['request_total_size'] += $request['size'] ?? 0;
                 $this->data['files'][] = [
                     'builderClass' => $builder->getInner()::class,
                     'configuration' => [
-                        'default_options' => $this->cloneVar($this->defaultOptions[$type][$name] ?? []),
+                        'default_options' => $defaultOptions[$builder->getInner()::class] ?? $this->cloneVar([]),
                     ],
                     'payload' => $this->cloneVar(
                         $this->traceableGotenbergClient->getPayload()[$this->getRequestCount()] ?? [],
