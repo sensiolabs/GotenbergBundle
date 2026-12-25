@@ -131,25 +131,29 @@ final class TestsGotenbergBundle
     #[DaggerFunction]
     #[Doc('Validate all URL docs.')]
     public function validateUrlDoc(
-        #[Doc('Only validate the files added or modified compared to this branch of the upstream repository.')]
-        string|null $targetBranch = null,
+        #[Doc('Only validate the files added or modified compared to this commit of the upstream repository.')]
+        string|null $baseCommit = null,
     ): string {
         $cmd = ['php', './docs/ValidateUrlDoc.php'];
 
-        if (null !== $targetBranch) {
+        if (null !== $baseCommit) {
             $changes = $this->symfonyContainer
                 ->directory('.')
                 ->withoutDirectory('vendor')
                 ->withoutDirectory('.git')
-                ->changes(dag()->git(self::UPSTREAM_REPOSITORY)->branch($targetBranch)->tree())
+                ->changes(dag()->git(self::UPSTREAM_REPOSITORY)->commit($baseCommit)->tree())
             ;
             $files = [...$changes->addedPaths(), ...$changes->modifiedPaths()];
 
             if ([] === $files) {
-                return "No file changed compared to \"{$targetBranch}\".";
+                return "No file changed compared to \"{$baseCommit}\".";
             }
 
-            $cmd = [...$cmd, ...$files];
+            // A change to the checker itself can affect every link: check all the files.
+            if (!\in_array('docs/ValidateUrlDoc.php', $files, true)) {
+                // "--" keeps a file name starting with "-" from being read as an option.
+                $cmd = [...$cmd, '--', ...$files];
+            }
         }
 
         return $this->symfonyContainer
