@@ -1,12 +1,10 @@
 name: 'Doc URLS test'
 
 on:
-  push:
-    branches: [ 'main', '1.x' ]
   pull_request:
     branches: [ 'main', '1.x' ]
   schedule:
-    - cron: '0 1 1 * *'
+    - cron: '0 1 * * 1'
 
 jobs:
 
@@ -17,12 +15,20 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2 # the merge commit and its parents
+
+      # The first parent of the merge commit is the exact target branch commit the pull request was merged on.
+      - name: 'Find the base commit'
+        id: 'base'
+        if: github.event_name == 'pull_request'
+        run: echo "commit=$(git rev-parse HEAD^1)" >> "$GITHUB_OUTPUT"
 
       - name: 'Validate URLS into PhpDoc'
         uses: dagger/dagger-for-github@27b130bf0f79a7f6fbbbe0fbca6760dc9bb40a77 # v8.4.1
         with:
           version: 'latest'
-          call: 'test validate-url-doc'
+          # Pull requests only check the files they change (all of them if the checker changes); the scheduled run checks them all.
+          call: ${{ github.event_name == 'pull_request' && format('test validate-url-doc --base-commit={0}', steps.base.outputs.commit) || 'test validate-url-doc' }}
           dagger-flags: '--silent'
         env:
           DAGGER_NO_NAG: '1' # zizmor: ignore[excessive-permissions]

@@ -4,6 +4,8 @@
 use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Helper\ProgressIndicator;
+use Symfony\Component\Console\Input\InputArgument;
+use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DomCrawler\Crawler;
@@ -16,23 +18,35 @@ class ValidateUrlDoc
 {
     private const AVAILABLE_EXTENSIONS = ['php', 'md'];
 
+    private const ROOT_DIR = __DIR__.'/..';
+
+    /** Relative to ROOT_DIR, like the files given on the command line. */
     private const DIR_AND_FILES_TO_CHECK = [
-        __DIR__.'/../src/Builder/Pdf',
-        __DIR__.'/../src/Builder/Screenshot',
-        __DIR__.'/../src/Builder/Behaviors',
-        __DIR__,
-        __DIR__.'/../README.md',
-        __DIR__.'/../src/DependencyInjection/Configuration.php',
+        'src/Builder/Pdf',
+        'src/Builder/Screenshot',
+        'src/Builder/Behaviors',
+        'docs',
+        'README.md',
+        'src/DependencyInjection/Configuration.php',
     ];
 
-    public function validate(OutputInterface $output, SymfonyStyle $io): int
+    /**
+     * @param list<string> $files relative to the project root; all the watched files when empty
+     */
+    public function validate(OutputInterface $output, SymfonyStyle $io, array $files = []): int
     {
+        $paths = [] === $files ? self::DIR_AND_FILES_TO_CHECK : array_filter($files, $this->isWatched(...));
+        if ([] === $paths) {
+            $io->success('None of the given files is checked for external links.');
+
+            return Command::SUCCESS;
+        }
+
         $progressBar = new ProgressIndicator($output);
         $progressBar->start('Processing...');
 
         $urls = [];
-        $files = $this->getFiles(self::DIR_AND_FILES_TO_CHECK);
-        foreach ($files as $file) {
+        foreach ($this->getFiles($paths) as $file) {
             array_push($urls, ...$this->extractUrls($file));
         }
 
@@ -93,9 +107,25 @@ class ValidateUrlDoc
         return Command::SUCCESS;
     }
 
+    private function isWatched(string $file): bool
+    {
+        if (!\in_array(pathinfo($file, \PATHINFO_EXTENSION), self::AVAILABLE_EXTENSIONS, true)) {
+            return false;
+        }
+
+        foreach (self::DIR_AND_FILES_TO_CHECK as $watched) {
+            if ($file === $watched || str_starts_with($file, $watched.'/')) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private function getFiles(array $paths): Generator
     {
         foreach ($paths as $path) {
+            $path = self::ROOT_DIR.'/'.$path;
             if (is_file($path)) {
                 $splInfo = new SplFileInfo($path);
                 if (!\in_array($splInfo->getExtension(), self::AVAILABLE_EXTENSIONS, true)) {
@@ -150,10 +180,12 @@ class ValidateUrlDoc
 
 $application = new Application();
 $application->register('check')
-    ->setCode(static function (OutputInterface $output, SymfonyStyle $io) {
-        return (new ValidateUrlDoc())->validate($output, $io);
+    ->addArgument('files', InputArgument::IS_ARRAY | InputArgument::OPTIONAL, 'Only check these files, relative to the project root (e.g. "README.md"). All the watched files when omitted.')
+    ->setCode(static function (InputInterface $input, OutputInterface $output, SymfonyStyle $io) {
+        return (new ValidateUrlDoc())->validate($output, $io, $input->getArgument('files'));
     })
 ;
 
-$application->setDefaultCommand('check');
+// Single command: the arguments are file names, not a command name.
+$application->setDefaultCommand('check', true);
 $application->run();
