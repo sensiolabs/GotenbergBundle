@@ -19,14 +19,12 @@ use Symfony\Component\VarDumper\Cloner\Data;
 final class GotenbergDataCollector extends DataCollector implements LateDataCollectorInterface
 {
     /**
-     * @param array<string, array<string, class-string<BuilderInterface>>> $builders       builder classes by type and name
-     * @param array<class-string<BuilderInterface>, array<mixed>>          $defaultOptions default options by builder class
+     * @param array<class-string<BuilderInterface>, array<mixed>> $defaultOptions default options by builder class
      */
     public function __construct(
         private readonly VersionFetcherInterface $versionFetcher,
         private readonly TraceableGotenbergPdf $traceableGotenbergPdf,
         private readonly TraceableGotenbergScreenshot $traceableGotenbergScreenshot,
-        private readonly array $builders,
         private readonly TraceableGotenbergClient $traceableGotenbergClient,
         private readonly array $defaultOptions,
     ) {
@@ -38,16 +36,6 @@ final class GotenbergDataCollector extends DataCollector implements LateDataColl
         $this->data['request_total_size'] = 0;
         $this->data['request_total_time'] = 0;
         $this->data['request_count'] = 0;
-        $this->data['builders'] = [];
-
-        foreach ($this->builders as $type => $builders) {
-            foreach ($builders as $name => $class) {
-                $this->data['builders'][$type][$name] = [
-                    'class' => $class,
-                    'default_options' => $this->cloneVar($this->defaultOptions[$class] ?? []),
-                ];
-            }
-        }
     }
 
     public function getName(): string
@@ -70,8 +58,6 @@ final class GotenbergDataCollector extends DataCollector implements LateDataColl
      */
     private function lateCollectFiles(array $builders, string $type): void
     {
-        $defaultOptions = array_column($this->data['builders'][$type] ?? [], 'default_options', 'class');
-
         foreach ($builders as [, $builder]) {
             foreach ($builder->getFiles() as $request) {
                 $this->data['request_total_time'] += $request['time'];
@@ -79,7 +65,7 @@ final class GotenbergDataCollector extends DataCollector implements LateDataColl
                 $this->data['files'][] = [
                     'builderClass' => $builder->getInner()::class,
                     'configuration' => [
-                        'default_options' => $defaultOptions[$builder->getInner()::class] ?? $this->cloneVar([]),
+                        'default_options' => $this->cloneVar($this->defaultOptions[$builder->getInner()::class] ?? []),
                     ],
                     'payload' => $this->cloneVar(
                         $this->traceableGotenbergClient->getPayload()[$this->getRequestCount()] ?? [],
@@ -152,14 +138,6 @@ final class GotenbergDataCollector extends DataCollector implements LateDataColl
     public function getFiles(): array
     {
         return $this->data['files'] ?? [];
-    }
-
-    /**
-     * @return array<string, array<string, array{class: class-string<BuilderInterface>, default_options: Data}>>
-     */
-    public function getBuilders(): array
-    {
-        return $this->data['builders'] ?? [];
     }
 
     public function getRequestCount(): int

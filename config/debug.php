@@ -38,7 +38,6 @@ return static function (ContainerConfigurator $container): void {
             service('sensiolabs_gotenberg.version_fetcher'),
             service('sensiolabs_gotenberg.pdf'),
             service('sensiolabs_gotenberg.screenshot'),
-            abstract_arg('All builder classes, by type and name, will be set by the extension.'),
             service('sensiolabs_gotenberg.client'),
             abstract_arg('All default options, by builder class, will be set by the extension.'),
         ])
