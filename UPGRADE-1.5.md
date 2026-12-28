@@ -106,6 +106,25 @@ sent to Gotenberg is unchanged. All of them will be removed in 2.0.
   + HTTP/1.1 409 Conflict returned for "http://gotenberg:3000/forms/chromium/convert/url": Invalid HTTP status code from the main page: 404: Not Found
   ```
 
+* When Gotenberg cannot be reached, a `GotenbergFileResult` now throws the `ClientException` only. The raw `TransportException` that HttpClient threw again when the result was destroyed is gone. It used to escape after the `ClientException` had been caught, or to replace it when the result was destroyed while the exception was still propagating: a chained `generate()->process()` or `generate()->stream()`, and `generate()` itself in debug mode. The transport error is still available through `getPrevious()`. If you caught `TransportExceptionInterface` because of this, catch `ClientException` as well, not instead: a transfer that breaks after the response has started is still thrown as a `TransportExceptionInterface`.
+
+  ```diff
+    try {
+        return $builder->generate()->process();
+  - } catch (TransportExceptionInterface $e) {
+  + } catch (ClientException|TransportExceptionInterface $e) {
+        // ...
+    }
+  ```
+
+* In debug mode, `generate()` no longer throws when Gotenberg cannot be reached. The `ClientException`
+  now comes from `process()` or `stream()`, as without debug. The profiler shows no size and no file
+  name for this request.
+
+* After a `GotenbergFileResult` throws a `ClientException`, each later call on it throws the same
+  `ClientException` again. Before, the next call failed with an `Error` or returned values of the
+  failed response.
+
 ## Dependency Changes
 
 * Added `symfony/deprecation-contracts` to trigger the deprecations above.
