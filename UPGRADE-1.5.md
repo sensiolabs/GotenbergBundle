@@ -106,6 +106,10 @@ sent to Gotenberg is unchanged. All of them will be removed in 2.0.
   + HTTP/1.1 409 Conflict returned for "http://gotenberg:3000/forms/chromium/convert/url": Invalid HTTP status code from the main page: 404: Not Found
   ```
 
+* `Sensiolabs\GotenbergBundle\Debug\Builder\TraceableBuilder` and
+  `Sensiolabs\GotenbergBundle\DataCollector\GotenbergDataCollector` are now `@internal`: the bundle creates
+  them, and the BC promise no longer covers them.
+
 ## Dependency Changes
 
 * Added `symfony/deprecation-contracts` to trigger the deprecations above.

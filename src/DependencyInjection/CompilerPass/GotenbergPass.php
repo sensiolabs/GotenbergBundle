@@ -57,6 +57,7 @@ final class GotenbergPass implements CompilerPassInterface
                 ->setArguments([
                     '$inner' => new Reference('.inner'),
                     '$stopwatch' => new Reference('debug.stopwatch', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+                    '$client' => new Reference('sensiolabs_gotenberg.traceable_client'),
                 ])
             ;
         }
