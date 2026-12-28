@@ -4,11 +4,6 @@
 
 * `Sensiolabs\GotenbergBundle\GotenbergPdfInterface` new method `optimize` added
 * `Sensiolabs\GotenbergBundle\GotenbergPdfInterface` new method `facturX` added
-* `Sensiolabs\GotenbergBundle\Debug\Builder\TraceableBuilder::__construct()` has a new third argument
-  `TraceableGotenbergClient $client`, and `Sensiolabs\GotenbergBundle\DataCollector\GotenbergDataCollector::__construct()`
-  no longer has the `TraceableGotenbergClient $traceableGotenbergClient` argument. Both classes are now `@internal`:
-  the bundle creates them, there is nothing to do unless you create them yourself. The BC promise no longer covers
-  their public methods, the getters of the collector included.
 
 ## Deprecations
 
@@ -110,6 +105,10 @@ sent to Gotenberg is unchanged. All of them will be removed in 2.0.
   - HTTP/1.1 409 Conflict returned for "http://gotenberg:3000/forms/chromium/convert/url".
   + HTTP/1.1 409 Conflict returned for "http://gotenberg:3000/forms/chromium/convert/url": Invalid HTTP status code from the main page: 404: Not Found
   ```
+
+* `Sensiolabs\GotenbergBundle\Debug\Builder\TraceableBuilder` and
+  `Sensiolabs\GotenbergBundle\DataCollector\GotenbergDataCollector` are now `@internal`: the bundle creates
+  them, and the BC promise no longer covers them.
 
 ## Dependency Changes
 
