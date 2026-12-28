@@ -157,6 +157,7 @@ class YourController
 - [header](#headerstring-template-array-context)
 - [headerFile](#headerfilestring-path)
 - [headerRaw](#headerrawstring-html)
+- [lazy](#lazybool-lazy)
 - [emulatedMediaFeatures](#emulatedmediafeaturesarray-emulatedmediafeatures)
 - [allowAnnotating](#allowannotatingbool-bool)
 - [allowAssembling](#allowassemblingbool-bool)
@@ -1211,6 +1212,18 @@ The raw html string to use as the page header.<br /><br />Warning: Assets (css, 
 return $gotenberg
     // Your builder call as ->html() and the rest of your configuration code
     ->headerRaw('<html><body><h1>The header</h1></body></html>')
+    ->generate()
+    ->stream()
+;
+```
+
+### lazy(bool \$lazy)
+Only render templates when the HTTP request is sent, streaming the HTML chunk by chunk to keep memory usage<br />minimal. Rendering errors are then thrown during the request instead of when calling this method.<br />
+
+```php
+return $gotenberg
+    // Your builder call as ->html() and the rest of your configuration code
+    ->lazy()
     ->generate()
     ->stream()
 ;
