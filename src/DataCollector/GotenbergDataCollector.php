@@ -128,9 +128,9 @@ final class GotenbergDataCollector extends DataCollector implements LateDataColl
     }
 
     /**
-     * @param array{'headers'?: array<string, mixed>, 'body'?: list<array<string, mixed>>} $payload
+     * @param array{'body'?: list<array<string, mixed>>, ...} $payload
      *
-     * @return array{'headers'?: array<string, mixed>, 'body'?: list<array<string, mixed>>}
+     * @return array{'body'?: list<array<string, mixed>>, ...}
      */
     private function maskPayload(array $payload): array
     {
@@ -142,7 +142,8 @@ final class GotenbergDataCollector extends DataCollector implements LateDataColl
     }
 
     /**
-     * @param array<mixed> $arguments
+     * @param class-string<BuilderInterface> $class
+     * @param array<mixed>                   $arguments
      *
      * @return array<mixed>
      */

@@ -325,8 +325,7 @@ Comes with a built-in profiler panel to help you during your development.
     <img src="./docs/images/profiler.dark.png" alt="SensioLabs Gotenberg Bundle profiler" width="100%" />
 </picture>
 
-The panel shows passwords as `******`, also when they come from the bundle
-configuration.
+The panel shows passwords as `******`, also when they come from the bundle configuration.
 
 ## Testing
 
