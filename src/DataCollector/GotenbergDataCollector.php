@@ -8,7 +8,6 @@ use Sensiolabs\GotenbergBundle\Debug\Client\TraceableGotenbergClient;
 use Sensiolabs\GotenbergBundle\Debug\TraceableGotenbergPdf;
 use Sensiolabs\GotenbergBundle\Debug\TraceableGotenbergScreenshot;
 use Sensiolabs\GotenbergBundle\Version\VersionFetcherInterface;
-use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\DataCollector\DataCollector;
@@ -20,14 +19,12 @@ use Symfony\Component\VarDumper\Cloner\Data;
 final class GotenbergDataCollector extends DataCollector implements LateDataCollectorInterface
 {
     /**
-     * @param ServiceLocator<TraceableBuilder|BuilderInterface> $builders
-     * @param array<mixed>                                      $defaultOptions
+     * @param array<class-string<BuilderInterface>, array<mixed>> $defaultOptions default options by builder class
      */
     public function __construct(
         private readonly VersionFetcherInterface $versionFetcher,
         private readonly TraceableGotenbergPdf $traceableGotenbergPdf,
         private readonly TraceableGotenbergScreenshot $traceableGotenbergScreenshot,
-        private readonly ServiceLocator $builders,
         private readonly TraceableGotenbergClient $traceableGotenbergClient,
         private readonly array $defaultOptions,
     ) {
@@ -39,26 +36,6 @@ final class GotenbergDataCollector extends DataCollector implements LateDataColl
         $this->data['request_total_size'] = 0;
         $this->data['request_total_time'] = 0;
         $this->data['request_count'] = 0;
-        $this->data['builders'] = [];
-
-        foreach ($this->builders->getProvidedServices() as $id => $type) {
-            $builder = $this->builders->get($id);
-
-            if ($builder instanceof TraceableBuilder) {
-                $builder = $builder->getInner();
-            }
-
-            if (str_starts_with($id, '.sensiolabs_gotenberg.pdf_builder.')) {
-                [$id] = sscanf($id, '.sensiolabs_gotenberg.pdf_builder.%s');
-            } elseif (str_starts_with($id, '.sensiolabs_gotenberg.screenshot_builder.')) {
-                [$id] = sscanf($id, '.sensiolabs_gotenberg.screenshot_builder.%s') ?? [$id];
-            }
-
-            $this->data['builders'][$id] = [
-                'class' => $builder::class,
-                'default_options' => $this->defaultOptions[$id] ?? [],
-            ];
-        }
     }
 
     public function getName(): string
@@ -81,14 +58,14 @@ final class GotenbergDataCollector extends DataCollector implements LateDataColl
      */
     private function lateCollectFiles(array $builders, string $type): void
     {
-        foreach ($builders as [$id, $builder]) {
+        foreach ($builders as [, $builder]) {
             foreach ($builder->getFiles() as $request) {
                 $this->data['request_total_time'] += $request['time'];
                 $this->data['request_total_size'] += $request['size'] ?? 0;
                 $this->data['files'][] = [
                     'builderClass' => $builder->getInner()::class,
                     'configuration' => [
-                        'default_options' => $this->cloneVar($this->defaultOptions[$type][$id] ?? []),
+                        'default_options' => $this->cloneVar($this->defaultOptions[$builder->getInner()::class] ?? []),
                     ],
                     'payload' => $this->cloneVar(
                         $this->traceableGotenbergClient->getPayload()[$this->getRequestCount()] ?? [],

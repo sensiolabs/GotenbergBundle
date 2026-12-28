@@ -23,11 +23,6 @@ parameters:
 			count: 1
 			path: src/DependencyInjection/BuilderStack.php
 
-		-
-			message: "#^Cannot use array destructuring on list\\<string\\|null\\>\\|null\\.$#"
-			count: 1
-			path: src/DataCollector/GotenbergDataCollector.php
-
 		# Deprecated since 1.5, kept for third parties only. To be removed in 2.0 along with the trait.
 		-
 			identifier: trait.unused
