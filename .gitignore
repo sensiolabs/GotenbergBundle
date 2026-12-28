@@ -3,6 +3,8 @@
 /coverage/
 /tests/fixtures/cache/
 /tests/fixtures/var/
+/tests/Functional/*/config/reference.php
+/tests/Functional/*/config/schema.json
 /var/
 /vendor/
 .php-cs-fixer.cache

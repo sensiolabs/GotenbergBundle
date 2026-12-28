@@ -25,7 +25,7 @@ abstract class AbstractGotenbergWebTestCase extends WebTestCase
     }
 
     /**
-     * @param array{test_case?: string} $options
+     * @param array{test_case?: string, debug?: bool} $options
      */
     protected static function createKernel(array $options = []): KernelInterface
     {
@@ -37,7 +37,7 @@ abstract class AbstractGotenbergWebTestCase extends WebTestCase
             throw new \InvalidArgumentException(\sprintf('The test case "%s" does not exist.', $testCase));
         }
 
-        return new TestKernel(__DIR__.'/'.$testCase, self::getTmpDir());
+        return new TestKernel(__DIR__.'/'.$testCase, self::getTmpDir(), $options['debug'] ?? false);
     }
 
     protected static function getKernelClass(): string

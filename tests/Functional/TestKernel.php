@@ -21,8 +21,9 @@ final class TestKernel extends BaseKernel implements ExtensionInterface, Configu
     public function __construct(
         private readonly string $projectDir,
         private readonly string $tmpDir,
+        bool $debug = false,
     ) {
-        parent::__construct('test', false);
+        parent::__construct('test', $debug);
     }
 
     public function getProjectDir(): string
