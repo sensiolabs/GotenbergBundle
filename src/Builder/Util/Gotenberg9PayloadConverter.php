@@ -241,9 +241,16 @@ final class Gotenberg9PayloadConverter
     {
         $metadata = self::createMetadata($fields);
 
-        return [
+        $assembleStages = [
             ...self::createMergeStages($endpoint, $fields),
             ...self::createSplitStages($fields),
+        ];
+
+        return [
+            // Gotenberg 8 merged and split the files restricted by an owner password only. Gotenberg 9 refuses to merge
+            // them as they are. Without a password, this stage leaves the other files untouched.
+            ...([] !== $assembleStages ? [['op' => 'decrypt']] : []),
+            ...$assembleStages,
             ...self::createRotateStages($fields),
             ...(FlattenPdfBuilder::ENDPOINT === $endpoint || self::isEnabled($fields, 'flatten') ? [['op' => 'flatten-form']] : []),
             ...self::createOptimizeStages($endpoint, $fields),

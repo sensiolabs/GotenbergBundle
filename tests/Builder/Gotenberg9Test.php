@@ -133,7 +133,7 @@ final class Gotenberg9Test extends TestCase
             static fn (self $test) => $test->office()->merge(),
             '/forms/libreoffice/convert',
             [],
-            [['op' => 'merge']],
+            [['op' => 'decrypt'], ['op' => 'merge']],
         ];
 
         yield 'an option left off adds no stage' => [
@@ -159,6 +159,7 @@ final class Gotenberg9Test extends TestCase
             '/forms/chromium/convert/html',
             [],
             [
+                ['op' => 'decrypt'],
                 ['op' => 'split', 'every' => 2],
                 ['op' => 'rotate', 'angle' => 90, 'pages' => '1'],
                 ['op' => 'flatten-form'],
@@ -200,21 +201,21 @@ final class Gotenberg9Test extends TestCase
             static fn (self $test) => $test->pdf(new MergePdfBuilder())->metadata(['Creator' => 'Me']),
             '/forms/pdf/pipe',
             [],
-            [['op' => 'merge'], ['op' => 'set-metadata', 'creator' => 'Me']],
+            [['op' => 'decrypt'], ['op' => 'merge'], ['op' => 'set-metadata', 'creator' => 'Me']],
         ];
 
         yield 'merge with a bookmark per file' => [
             static fn (self $test) => $test->pdf(new MergePdfBuilder())->titleBookmarks(),
             '/forms/pdf/pipe',
             [],
-            [['op' => 'merge', 'fileBookmarks' => []]],
+            [['op' => 'decrypt'], ['op' => 'merge', 'fileBookmarks' => []]],
         ];
 
         yield 'merge keeps the bookmarks of the files' => [
             static fn (self $test) => $test->pdf(new MergePdfBuilder())->autoIndexBookmarks(),
             '/forms/pdf/pipe',
             [],
-            [['op' => 'merge']],
+            [['op' => 'decrypt'], ['op' => 'merge']],
         ];
 
         yield 'merge with bookmarks' => [
@@ -222,6 +223,7 @@ final class Gotenberg9Test extends TestCase
             '/forms/pdf/pipe',
             [],
             [
+                ['op' => 'decrypt'],
                 ['op' => 'merge'],
                 ['op' => 'set-bookmarks', 'bookmarks' => [['title' => 'A', 'pageNumber' => 1, 'children' => [['title' => 'B', 'pageNumber' => 2]]]]],
             ],
@@ -231,21 +233,21 @@ final class Gotenberg9Test extends TestCase
             static fn (self $test) => $test->pdf(new SplitPdfBuilder())->splitMode(SplitMode::Intervals)->splitSpan('3'),
             '/forms/pdf/pipe',
             [],
-            [['op' => 'split', 'every' => 3]],
+            [['op' => 'decrypt'], ['op' => 'split', 'every' => 3]],
         ];
 
         yield 'split by pages' => [
             static fn (self $test) => $test->pdf(new SplitPdfBuilder())->splitMode(SplitMode::Pages)->splitSpan('1,3-4'),
             '/forms/pdf/pipe',
             [],
-            [['op' => 'select', 'pages' => '1,3-4'], ['op' => 'split', 'every' => 1]],
+            [['op' => 'decrypt'], ['op' => 'select', 'pages' => '1,3-4'], ['op' => 'split', 'every' => 1]],
         ];
 
         yield 'split by pages into a single file' => [
             static fn (self $test) => $test->pdf(new SplitPdfBuilder())->splitMode(SplitMode::Pages)->splitSpan('2-')->splitUnify(),
             '/forms/pdf/pipe',
             [],
-            [['op' => 'select', 'pages' => '2-']],
+            [['op' => 'decrypt'], ['op' => 'select', 'pages' => '2-']],
         ];
 
         yield 'flatten' => [
@@ -299,7 +301,7 @@ final class Gotenberg9Test extends TestCase
     {
         $this->pdf(new MergePdfBuilder())->titleBookmarks()->generate();
 
-        self::assertSame('[{"op":"merge","fileBookmarks":{}}]', $this->fields()['stages']);
+        self::assertSame('[{"op":"decrypt"},{"op":"merge","fileBookmarks":{}}]', $this->fields()['stages']);
     }
 
     public function testAsyncRequest(): void

@@ -24,6 +24,8 @@ variables of the Docker image.
   `/forms/pdf/pipe`, with the operations to apply in the `stages` field.
 * The same operations on the Chromium and LibreOffice builders are sent in `stages` too.
 * The Chromium and LibreOffice fields Gotenberg 9 renamed, such as `nativePageRanges`, are sent under their new name.
+* Merging and splitting start with a `decrypt` stage: as with Gotenberg 8, a PDF that opens without a password but
+  restricts its modification is accepted, and the result has no restriction.
 * `firstPageOnLeft()`, which LibreOffice ignores, `nativePdfFormats()` and `facturxVersion()` have no counterpart: they
   are not sent.
 
