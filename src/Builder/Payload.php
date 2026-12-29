@@ -3,13 +3,14 @@
 namespace Sensiolabs\GotenbergBundle\Builder;
 
 use Symfony\Component\Mime\Header\Headers;
+use Symfony\Component\Mime\Part\DataPart;
 use Symfony\Component\Mime\Part\Multipart\FormDataPart;
 
 final class Payload
 {
     /**
-     * @param list<array<string, string>> $bodyOptions
-     * @param array<string, mixed>        $headersOptions
+     * @param list<array<string, string|DataPart>> $bodyOptions
+     * @param array<string, mixed>                 $headersOptions
      */
     public function __construct(
         private readonly array $bodyOptions,
@@ -42,7 +43,7 @@ final class Payload
     }
 
     /**
-     * @return list<array<string, string>>
+     * @return list<array<string, string|DataPart>>
      */
     public function getBodyOptions(): array
     {

@@ -82,6 +82,18 @@ sent to Gotenberg is unchanged. All of them will be removed in 2.0.
    ;
   ```
 
+## Gotenberg 9
+
+The builders now support Gotenberg 9. Nothing changes with Gotenberg 8. To upgrade, set the `version` along with the
+Docker image, and check [the options Gotenberg 9 no longer has](./docs/gotenberg-9.md#what-is-not-available): using one
+throws a `VersionCompatibilityException`.
+
+```diff
+ sensiolabs_gotenberg:
+-    version: '8.40.0'
++    version: '9.18.0'
+```
+
 ## Bug Fixes
 
 * `GotenbergFileResult::stream()` no longer forwards hop-by-hop headers from the Gotenberg response:
