@@ -47,8 +47,9 @@ Markdown by taking a screenshot.
 ## How to install
 
 > [!NOTE]
-> You first need to install and configure [Gotenberg 8.x](https://gotenberg.dev/docs/8.x/getting-started/installation) by
-> yourself.
+> You first need to install and configure [Gotenberg 8.x](https://gotenberg.dev/docs/8.x/getting-started/installation) or
+> [Gotenberg 9.x](https://gotenberg.dev/docs/getting-started/installation) by yourself. See
+> [what changes with Gotenberg 9](./docs/gotenberg-9.md).
 
 Install the bundle using composer:
 
@@ -266,6 +267,7 @@ class YourController
 3. [Working with assets](./docs/assets.md)
 4. [Async & Webhooks](./docs/webhook.md)
 5. [Working with fonts](./docs/fonts.md)
+6. [Gotenberg 9](./docs/gotenberg-9.md)
 
 ### PDF
 

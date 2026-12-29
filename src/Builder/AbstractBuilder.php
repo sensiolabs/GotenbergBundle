@@ -9,6 +9,7 @@ use Sensiolabs\GotenbergBundle\Builder\Attributes\NormalizeGotenbergPayload;
 use Sensiolabs\GotenbergBundle\Builder\Behaviors\Dependencies\LoggerAwareTrait;
 use Sensiolabs\GotenbergBundle\Builder\Result\GotenbergAsyncResult;
 use Sensiolabs\GotenbergBundle\Builder\Result\GotenbergFileResult;
+use Sensiolabs\GotenbergBundle\Builder\Util\Gotenberg9PayloadConverter;
 use Sensiolabs\GotenbergBundle\Builder\Util\NormalizerFactory;
 use Sensiolabs\GotenbergBundle\Client\GotenbergClientInterface;
 use Sensiolabs\GotenbergBundle\Exception\InvalidNormalizerException;
@@ -19,6 +20,7 @@ use Sensiolabs\GotenbergBundle\Processor\ProcessorInterface;
 use Sensiolabs\GotenbergBundle\Version\Version;
 use Sensiolabs\GotenbergBundle\Version\VersionFetcherInterface;
 use Symfony\Component\HttpFoundation\HeaderUtils;
+use Symfony\Contracts\HttpClient\ResponseInterface;
 use Symfony\Contracts\Service\Attribute\SubscribedService;
 use Symfony\Contracts\Service\ServiceMethodsSubscriberTrait;
 use Symfony\Contracts\Service\ServiceSubscriberInterface;
@@ -88,10 +90,7 @@ abstract class AbstractBuilder implements BuilderAsyncInterface, BuilderFileInte
     {
         $this->validatePayloadBody();
 
-        $response = $this->getClient()->call(
-            $this->getEndpoint(),
-            $this->buildPayload(),
-        );
+        $response = $this->call();
 
         return new GotenbergFileResult(
             $this->getClient()->stream($response),
@@ -104,10 +103,7 @@ abstract class AbstractBuilder implements BuilderAsyncInterface, BuilderFileInte
     {
         $this->validatePayloadBody();
 
-        $response = $this->getClient()->call(
-            $this->getEndpoint(),
-            $this->buildPayload(),
-        );
+        $response = $this->call();
 
         return new GotenbergAsyncResult(
             $response,
@@ -150,6 +146,19 @@ abstract class AbstractBuilder implements BuilderAsyncInterface, BuilderFileInte
         if ($this->getVersion()->isLowerThan($version)) {
             throw VersionCompatibilityException::requires('>=', $version, 'This builder is not available.');
         }
+    }
+
+    private function call(): ResponseInterface
+    {
+        $endpoint = $this->getEndpoint();
+        $payload = $this->buildPayload();
+
+        if ($this->getVersion()->isGreaterThanOrEqual('9')) {
+            $payload = Gotenberg9PayloadConverter::convertPayload($endpoint, $payload, $this->getLogger());
+            $endpoint = Gotenberg9PayloadConverter::convertEndpoint($endpoint);
+        }
+
+        return $this->getClient()->call($endpoint, $payload);
     }
 
     private function buildPayload(): Payload
