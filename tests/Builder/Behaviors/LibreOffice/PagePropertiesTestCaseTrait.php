@@ -8,6 +8,7 @@ use Sensiolabs\GotenbergBundle\Enumeration\InitialView;
 use Sensiolabs\GotenbergBundle\Enumeration\Magnification;
 use Sensiolabs\GotenbergBundle\Enumeration\PageLayout;
 use Sensiolabs\GotenbergBundle\Tests\Builder\Behaviors\BehaviorTrait;
+use Sensiolabs\GotenbergBundle\Tests\CollectDeprecationsTrait;
 
 /**
  * @template T of BuilderInterface
@@ -16,6 +17,8 @@ trait PagePropertiesTestCaseTrait
 {
     /** @use BehaviorTrait<T> */
     use BehaviorTrait;
+
+    use CollectDeprecationsTrait;
 
     abstract protected function assertGotenbergFormData(string $field, string $expectedValue): void;
 
@@ -669,5 +672,31 @@ trait PagePropertiesTestCaseTrait
 
         $builder->openBookmarkLevels(null);
         self::assertArrayNotHasKey('openBookmarkLevels', $builder->getBodyBag()->all());
+    }
+
+    public function testFirstPageOnLeftIsDeprecated(): void
+    {
+        $builder = $this->getDefaultBuilder();
+
+        $deprecations = $this->collectDeprecations(static function () use ($builder): void {
+            $builder->firstPageOnLeft();
+        });
+
+        self::assertSame([
+            \sprintf('Since sensiolabs/gotenberg-bundle 1.5: Calling "%s::firstPageOnLeft()" is deprecated. It will be removed in 2.0.', $builder::class),
+        ], $deprecations);
+    }
+
+    public function testNativePdfFormatsIsDeprecated(): void
+    {
+        $builder = $this->getDefaultBuilder();
+
+        $deprecations = $this->collectDeprecations(static function () use ($builder): void {
+            $builder->nativePdfFormats(false);
+        });
+
+        self::assertSame([
+            \sprintf('Since sensiolabs/gotenberg-bundle 1.5: Calling "%s::nativePdfFormats()" is deprecated. It will be removed in 2.0.', $builder::class),
+        ], $deprecations);
     }
 }

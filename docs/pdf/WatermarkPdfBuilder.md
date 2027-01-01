@@ -70,7 +70,7 @@ return $gotenberg
 ```
 
 ### downloadFrom(array \$downloadFrom)
-Sets download from to download each entry (file) in parallel (URLs MUST return a Content-Disposition header with a filename parameter.).<br />
+Sets download from to download each entry (file) in parallel (URLs MUST return a Content-Disposition header with a filename parameter.).<br /><br />The "field" option is deprecated since 1.5 and will be removed in 2.0.<br />
 
 > [!TIP]
 > See: [https://gotenberg.dev/docs/8.x/webhook-download#download-from](https://gotenberg.dev/docs/8.x/webhook-download#download-from)
@@ -186,7 +186,7 @@ return $gotenberg
 ```
 
 ### webhookConfiguration(string \$name)
-Providing an existing $name from the configuration file, it will correctly set both success and error webhook URLs as well as extra_http_headers if defined.<br />
+Providing an existing $name from the configuration file, it will correctly set the success, error and events webhook URLs as well as extra_http_headers if defined.<br />
 
 ```php
 return $gotenberg
@@ -198,28 +198,16 @@ return $gotenberg
 ```
 
 ### webhookErrorRoute(string \$route, array \$parameters, ?string \$method)
+> [!WARNING]
+> Deprecated since sensiolabs/gotenberg-bundle 1.5, use "webhookEventsRoute()" instead. It will be removed in 2.0.
+
 Sets the webhook route with params and method for cases of error.<br />
 
-```php
-return $gotenberg
-    // Your builder call as ->html() and the rest of your configuration code
-    ->webhookErrorRoute('my_route_error', ['foo' => 'bar'], 'PUT')
-    ->generate()
-    ->stream()
-;
-```
-
 ### webhookErrorUrl(string \$url, ?string \$method)
-Sets the webhook for cases of success.<br />Optionally sets a custom HTTP method for such endpoint among : POST, PUT or PATCH.<br />
+> [!WARNING]
+> Deprecated since sensiolabs/gotenberg-bundle 1.5, use "webhookEventsUrl()" instead. It will be removed in 2.0.
 
-```php
-return $gotenberg
-    // Your builder call as ->html() and the rest of your configuration code
-    ->webhookErrorUrl('https://my.webhook.url', 'PUT')
-    ->generate()
-    ->stream()
-;
-```
+Sets the webhook for cases of error.<br />Optionally sets a custom HTTP method for such endpoint among : POST, PUT or PATCH.<br />
 
 ### webhookEventsRoute(string \$route, array \$parameters)
 Sets the webhook route with params for event callbacks.<br />

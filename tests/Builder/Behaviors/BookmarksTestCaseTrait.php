@@ -6,6 +6,7 @@ namespace Sensiolabs\GotenbergBundle\Tests\Builder\Behaviors;
 
 use Sensiolabs\GotenbergBundle\Builder\BuilderInterface;
 use Sensiolabs\GotenbergBundle\Exception\InvalidBuilderConfiguration;
+use Sensiolabs\GotenbergBundle\Tests\CollectDeprecationsTrait;
 
 /**
  * @template T of BuilderInterface
@@ -14,6 +15,8 @@ trait BookmarksTestCaseTrait
 {
     /** @use BehaviorTrait<T> */
     use BehaviorTrait;
+
+    use CollectDeprecationsTrait;
 
     abstract protected function assertGotenbergFormData(string $field, string $expectedValue): void;
 
@@ -116,5 +119,42 @@ trait BookmarksTestCaseTrait
         ;
 
         $this->assertGotenbergFormData('titleBookmarks', 'false');
+    }
+
+    public function testBookmarksAsMapIsDeprecated(): void
+    {
+        $builder = $this->getDefaultBuilder();
+
+        $deprecations = $this->collectDeprecations(static function () use ($builder): void {
+            $builder->bookmarks(['1_pdf.pdf' => [['title' => 'Introduction', 'page' => 1]]]);
+        });
+
+        self::assertSame([
+            \sprintf('Since sensiolabs/gotenberg-bundle 1.5: Passing a map of filename to bookmarks to "%s::bookmarks()" is deprecated, pass a list with the page numbers of the merged PDF instead. It will be removed in 2.0.', $builder::class),
+        ], $deprecations);
+    }
+
+    public function testBookmarksAsListIsNotDeprecated(): void
+    {
+        $builder = $this->getDefaultBuilder();
+
+        $deprecations = $this->collectDeprecations(static function () use ($builder): void {
+            $builder->bookmarks([])->bookmarks([['title' => 'Introduction', 'page' => 1]])->addBookmark('Appendix', 5);
+        });
+
+        self::assertSame([], $deprecations);
+    }
+
+    public function testAutoIndexBookmarksIsDeprecated(): void
+    {
+        $builder = $this->getDefaultBuilder();
+
+        $deprecations = $this->collectDeprecations(static function () use ($builder): void {
+            $builder->autoIndexBookmarks();
+        });
+
+        self::assertSame([
+            \sprintf('Since sensiolabs/gotenberg-bundle 1.5: Calling "%s::autoIndexBookmarks()" is deprecated. It will be removed in 2.0.', $builder::class),
+        ], $deprecations);
     }
 }

@@ -6,6 +6,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Sensiolabs\GotenbergBundle\Builder\BuilderInterface;
 use Sensiolabs\GotenbergBundle\Exception\InvalidBuilderConfiguration;
 use Sensiolabs\GotenbergBundle\Exception\JsonEncodingException;
+use Sensiolabs\GotenbergBundle\Tests\CollectDeprecationsTrait;
 use Sensiolabs\GotenbergBundle\Webhook\WebhookConfigurationRegistryInterface;
 use Symfony\Component\Routing\Generator\UrlGenerator;
 use Symfony\Component\Routing\RequestContext;
@@ -19,6 +20,8 @@ trait WebhookTestCaseTrait
 {
     /** @use BehaviorTrait<T> */
     use BehaviorTrait;
+
+    use CollectDeprecationsTrait;
 
     abstract protected function assertGotenbergHeader(string $name, mixed $value): void;
 
@@ -450,5 +453,80 @@ trait WebhookTestCaseTrait
         $this->assertGotenbergHeader('Gotenberg-Webhook-Error-Url', 'https://webhook.local/error');
         $this->assertGotenbergHeader('Gotenberg-Webhook-Error-Method', 'PATCH');
         $this->assertGotenbergHeader('Gotenberg-Webhook-Extra-Http-Headers', '{"plop":"plop"}');
+    }
+
+    public function testWebhookErrorUrlIsDeprecated(): void
+    {
+        $builder = $this->getDefaultBuilder();
+
+        $deprecations = $this->collectDeprecations(static function () use ($builder): void {
+            $builder->webhookErrorUrl('http://example.com/error');
+        });
+
+        self::assertSame([
+            \sprintf('Since sensiolabs/gotenberg-bundle 1.5: Calling "%s::webhookErrorUrl()" is deprecated, use "webhookEventsUrl()" instead. It will be removed in 2.0.', $builder::class),
+        ], $deprecations);
+    }
+
+    public function testWebhookErrorRouteIsDeprecated(): void
+    {
+        $router = $this->createMock(Router::class);
+        $router->method('generate')->willReturn('http://example.com/error');
+        $this->container->set('router', $router);
+
+        $builder = $this->getDefaultBuilder();
+
+        $deprecations = $this->collectDeprecations(static function () use ($builder): void {
+            $builder->webhookErrorRoute('my_route_error');
+        });
+
+        self::assertSame([
+            \sprintf('Since sensiolabs/gotenberg-bundle 1.5: Calling "%s::webhookErrorRoute()" is deprecated, use "webhookEventsRoute()" instead. It will be removed in 2.0.', $builder::class),
+        ], $deprecations);
+    }
+
+    public function testWebhookWithoutEventsUrlIsDeprecated(): void
+    {
+        $builder = $this->getDefaultBuilder();
+
+        $deprecations = $this->collectDeprecations(static function () use ($builder): void {
+            $builder->webhookUrl('http://example.com/success')->generate();
+        });
+
+        self::assertSame([
+            \sprintf('Since sensiolabs/gotenberg-bundle 1.5: Using a webhook without an events URL with "%s" is deprecated, call "webhookEventsUrl()" or "webhookEventsRoute()" too. It will be required in 2.0.', $builder::class),
+        ], $deprecations);
+    }
+
+    public function testWebhookWithEventsUrlIsNotDeprecated(): void
+    {
+        $builder = $this->getDefaultBuilder();
+
+        $deprecations = $this->collectDeprecations(static function () use ($builder): void {
+            $builder->webhookUrl('http://example.com/success')->webhookEventsUrl('http://example.com/events')->generate();
+        });
+
+        self::assertSame([], $deprecations);
+    }
+
+    public function testWebhookRegistryWithEventsUrlIsNotDeprecated(): void
+    {
+        $registry = $this->createMock(WebhookConfigurationRegistryInterface::class);
+        $registry->method('get')->willReturn([
+            'success' => ['url' => 'https://webhook.local', 'method' => null],
+            'error' => ['url' => 'https://webhook.local', 'method' => null],
+            'events' => ['url' => 'https://webhook.local/events'],
+        ]);
+        $this->container->set('webhook_configuration_registry', $registry);
+
+        $builder = $this->getDefaultBuilder();
+
+        $deprecations = $this->collectDeprecations(static function () use ($builder): void {
+            $builder->webhookConfiguration('fake')->generate();
+        });
+
+        self::assertSame([], $deprecations);
+        $this->assertGotenbergHeader('Gotenberg-Webhook-Error-Url', 'https://webhook.local');
+        $this->assertGotenbergHeader('Gotenberg-Webhook-Events-Url', 'https://webhook.local/events');
     }
 }

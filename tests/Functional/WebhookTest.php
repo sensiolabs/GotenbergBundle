@@ -43,5 +43,21 @@ class WebhookTest extends AbstractGotenbergWebTestCase
             ],
             $registry->get('custom'),
         );
+        self::assertSame(
+            [
+                'success' => [
+                    'url' => 'http://localhost:9000/success_webhook',
+                    'method' => null,
+                ],
+                'error' => [
+                    'url' => 'http://localhost:9000/success_webhook',
+                    'method' => null,
+                ],
+                'events' => [
+                    'url' => 'http://localhost:9000/events_webhook',
+                ],
+            ],
+            $registry->get('events'),
+        );
     }
 }

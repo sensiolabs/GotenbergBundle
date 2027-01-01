@@ -22,6 +22,8 @@ trait DownloadFromTrait
     /**
      * Sets download from to download each entry (file) in parallel (URLs MUST return a Content-Disposition header with a filename parameter.).
      *
+     * The "field" option is deprecated since 1.5 and will be removed in 2.0.
+     *
      * @param list<array{url: string, extraHttpHeaders?: array<string, string>, field?: DownloadFromField|string}> $downloadFrom
      *
      * @see https://gotenberg.dev/docs/8.x/webhook-download#download-from
@@ -49,6 +51,8 @@ trait DownloadFromTrait
 
         foreach ($downloadFrom as $file) {
             if (\array_key_exists('field', $file)) {
+                trigger_deprecation('sensiolabs/gotenberg-bundle', '1.5', 'Passing the "field" option to "%s::%s()" is deprecated. It will be removed in 2.0.', static::class, __FUNCTION__);
+
                 $this->logWarningIfVersionIs('<', '8.28', 'The option "field" in downloadFrom is not available.');
                 break;
             }

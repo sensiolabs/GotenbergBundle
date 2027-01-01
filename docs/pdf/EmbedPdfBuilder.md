@@ -55,7 +55,7 @@ class YourController
 - [facturxXml](#facturxxmlstringablesplfileinfostring-path-sensiolabsgotenbergbundleenumerationfacturxconformancelevel-conformancelevel)
 
 ### downloadFrom(array \$downloadFrom)
-Sets download from to download each entry (file) in parallel (URLs MUST return a Content-Disposition header with a filename parameter.).<br />
+Sets download from to download each entry (file) in parallel (URLs MUST return a Content-Disposition header with a filename parameter.).<br /><br />The "field" option is deprecated since 1.5 and will be removed in 2.0.<br />
 
 > [!TIP]
 > See: [https://gotenberg.dev/docs/8.x/webhook-download#download-from](https://gotenberg.dev/docs/8.x/webhook-download#download-from)
@@ -135,7 +135,7 @@ return $gotenberg
 ```
 
 ### webhookConfiguration(string \$name)
-Providing an existing $name from the configuration file, it will correctly set both success and error webhook URLs as well as extra_http_headers if defined.<br />
+Providing an existing $name from the configuration file, it will correctly set the success, error and events webhook URLs as well as extra_http_headers if defined.<br />
 
 ```php
 return $gotenberg
@@ -147,28 +147,16 @@ return $gotenberg
 ```
 
 ### webhookErrorRoute(string \$route, array \$parameters, ?string \$method)
+> [!WARNING]
+> Deprecated since sensiolabs/gotenberg-bundle 1.5, use "webhookEventsRoute()" instead. It will be removed in 2.0.
+
 Sets the webhook route with params and method for cases of error.<br />
 
-```php
-return $gotenberg
-    // Your builder call as ->html() and the rest of your configuration code
-    ->webhookErrorRoute('my_route_error', ['foo' => 'bar'], 'PUT')
-    ->generate()
-    ->stream()
-;
-```
-
 ### webhookErrorUrl(string \$url, ?string \$method)
-Sets the webhook for cases of success.<br />Optionally sets a custom HTTP method for such endpoint among : POST, PUT or PATCH.<br />
+> [!WARNING]
+> Deprecated since sensiolabs/gotenberg-bundle 1.5, use "webhookEventsUrl()" instead. It will be removed in 2.0.
 
-```php
-return $gotenberg
-    // Your builder call as ->html() and the rest of your configuration code
-    ->webhookErrorUrl('https://my.webhook.url', 'PUT')
-    ->generate()
-    ->stream()
-;
-```
+Sets the webhook for cases of error.<br />Optionally sets a custom HTTP method for such endpoint among : POST, PUT or PATCH.<br />
 
 ### webhookEventsRoute(string \$route, array \$parameters)
 Sets the webhook route with params for event callbacks.<br />
@@ -250,19 +238,13 @@ return $gotenberg
 ```
 
 ### facturxVersion(string \$version)
+> [!WARNING]
+> Deprecated since sensiolabs/gotenberg-bundle 1.5. It will be removed in 2.0.
+
 The Factur-X version. (Default '1.0').<br />
 
 > [!TIP]
 > See: [https://gotenberg.dev/docs/8.x/manipulate-pdfs/factur-x](https://gotenberg.dev/docs/8.x/manipulate-pdfs/factur-x)
-
-```php
-return $gotenberg
-    // Your builder call as ->html() and the rest of your configuration code
-    ->facturxVersion('1.0')
-    ->generate()
-    ->stream()
-;
-```
 
 ### facturxXml(Stringable|SplFileInfo|string \$path, Sensiolabs\GotenbergBundle\Enumeration\FacturXConformanceLevel \$conformanceLevel)
 The Factur-X/ZUGFeRD CII invoice XML, embedded as `factur-x.xml` regardless of the<br />uploaded filename (`xrechnung.xml` for the XRECHNUNG level since Gotenberg 8.39).<br /><br />Gotenberg requires the conformance level alongside the XML, recorded in the XMP<br />metadata. See the `FacturXConformanceLevel` enum for what each level covers.<br /><br />Factur-X requires PDF/A-3: leave the PDF format unset, Gotenberg then converts to<br />PDF/A-3b, or choose a PDF/A-3 variant. Gotenberg rejects any other format.<br /><br />As an asset file, by default the file is fetched in the assets folder<br />of your application. For more information about path resolution go to<br />assets documentation. Pass a `\SplFileInfo` to bypass that resolution.<br />

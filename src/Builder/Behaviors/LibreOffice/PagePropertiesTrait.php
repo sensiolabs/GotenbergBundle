@@ -423,6 +423,7 @@ trait PagePropertiesTrait
     /**
      * Let LibreOffice apply the PDF/A and PDF/UA formats itself (default), or hand them to the PDF engines with `false`.
      *
+     * @deprecated since sensiolabs/gotenberg-bundle 1.5. It will be removed in 2.0.
      * @see https://gotenberg.dev/docs/8.x/convert-with-libreoffice/convert-to-pdf#pdfa--pdfua
      *
      * @example nativePdfFormats(false)
@@ -430,6 +431,8 @@ trait PagePropertiesTrait
     #[WithConfigurationNode(new BooleanNodeBuilder('native_pdf_formats'))]
     public function nativePdfFormats(bool $bool = true): static
     {
+        trigger_deprecation('sensiolabs/gotenberg-bundle', '1.5', 'Calling "%s::%s()" is deprecated. It will be removed in 2.0.', static::class, __FUNCTION__);
+
         $this->getBodyBag()->set('nativePdfFormats', $bool);
 
         return $this;
@@ -651,6 +654,7 @@ trait PagePropertiesTrait
     /**
      * Place the first page on the left when using two-column page layout.
      *
+     * @deprecated since sensiolabs/gotenberg-bundle 1.5. It will be removed in 2.0.
      * @see https://gotenberg.dev/docs/8.x/convert-with-libreoffice/convert-to-pdf#pdf-viewer-preferences
      *
      * @example firstPageOnLeft() // is same as `->firstPageOnLeft(true)`
@@ -658,6 +662,8 @@ trait PagePropertiesTrait
     #[WithConfigurationNode(new BooleanNodeBuilder('first_page_on_left'))]
     public function firstPageOnLeft(bool $bool = true): static
     {
+        trigger_deprecation('sensiolabs/gotenberg-bundle', '1.5', 'Calling "%s::%s()" is deprecated. It will be removed in 2.0.', static::class, __FUNCTION__);
+
         $this->logWarningIfVersionIs('<', '8.29', 'The option firstPageOnLeft is not available.');
 
         if (!$bool) {

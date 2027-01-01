@@ -35,6 +35,14 @@ return static function (ContainerConfigurator $container): void {
                     'method' => 'POST',
                 ],
             ],
+            'events' => [
+                'success' => [
+                    'url' => 'http://localhost:9000/success_webhook',
+                ],
+                'events' => [
+                    'url' => 'http://localhost:9000/events_webhook',
+                ],
+            ],
         ],
     ]);
 };

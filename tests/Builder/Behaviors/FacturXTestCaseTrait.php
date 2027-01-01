@@ -7,6 +7,7 @@ namespace Sensiolabs\GotenbergBundle\Tests\Builder\Behaviors;
 use Sensiolabs\GotenbergBundle\Builder\BuilderInterface;
 use Sensiolabs\GotenbergBundle\Enumeration\FacturXConformanceLevel;
 use Sensiolabs\GotenbergBundle\Enumeration\FacturXDocumentType;
+use Sensiolabs\GotenbergBundle\Tests\CollectDeprecationsTrait;
 use Symfony\Component\Filesystem\Path;
 
 /**
@@ -16,6 +17,8 @@ trait FacturXTestCaseTrait
 {
     /** @use BehaviorTrait<T> */
     use BehaviorTrait;
+
+    use CollectDeprecationsTrait;
 
     abstract protected function assertGotenbergFormData(string $field, string $expectedValue): void;
 
@@ -82,5 +85,18 @@ trait FacturXTestCaseTrait
         ;
 
         $this->assertGotenbergFormData('facturxVersion', '1.0');
+    }
+
+    public function testFacturxVersionIsDeprecated(): void
+    {
+        $builder = $this->getDefaultBuilder();
+
+        $deprecations = $this->collectDeprecations(static function () use ($builder): void {
+            $builder->facturxVersion('1.0');
+        });
+
+        self::assertSame([
+            \sprintf('Since sensiolabs/gotenberg-bundle 1.5: Calling "%s::facturxVersion()" is deprecated. It will be removed in 2.0.', $builder::class),
+        ], $deprecations);
     }
 }

@@ -117,6 +117,7 @@ class Configuration implements ConfigurationInterface
                         ->end()
                         ->append($this->addWebhookConfigurationNode('success'))
                         ->append($this->addWebhookConfigurationNode('error'))
+                        ->append($this->addWebhookConfigurationNode('events', false))
                         ->append($this->addExtraHttpHeadersNode())
                     ->end()
                     ->validate()
@@ -128,11 +129,11 @@ class Configuration implements ConfigurationInterface
                 ->end();
     }
 
-    private function addWebhookConfigurationNode(string $name): NodeDefinition
+    private function addWebhookConfigurationNode(string $name, bool $withMethod = true): NodeDefinition
     {
-        $treeBuilder = new TreeBuilder($name);
+        $node = (new TreeBuilder($name))->getRootNode();
 
-        return $treeBuilder->getRootNode()
+        $node
             ->children()
                 ->scalarNode('url')
                     ->info('The URL to call.')
@@ -158,13 +159,22 @@ class Configuration implements ConfigurationInterface
                     ->end()
                     ->example("['my_route', ['param1' => 'value1', 'param2' => 'value2']]")
                 ->end()
-                ->enumNode('method')
-                    ->info('HTTP method to use on that endpoint.')
-                    ->values(['POST', 'PUT', 'PATCH'])
-                    ->defaultNull()
-                ->end()
             ->end()
         ;
+
+        if ($withMethod) {
+            $node
+                ->children()
+                    ->enumNode('method')
+                        ->info('HTTP method to use on that endpoint.')
+                        ->values(['POST', 'PUT', 'PATCH'])
+                        ->defaultNull()
+                    ->end()
+                ->end()
+            ;
+        }
+
+        return $node;
     }
 
     private function addExtraHttpHeadersNode(): NodeDefinition
