@@ -10,7 +10,7 @@ use Sensiolabs\GotenbergBundle\Exception\WebhookConfigurationException;
 interface WebhookConfigurationRegistryInterface
 {
     /**
-     * @param array{success: WebhookDefinition, error?: WebhookDefinition} $configuration
+     * @param array{success: WebhookDefinition, error?: WebhookDefinition, events?: WebhookDefinition} $configuration
      */
     public function add(string $name, array $configuration): void;
 
@@ -24,6 +24,7 @@ interface WebhookConfigurationRegistryInterface
      *         url: string,
      *         method: 'POST'|'PUT'|'PATCH'|null,
      *     },
+     *     events?: array{url: string},
      *     extra_http_headers?: array<string, mixed>
      * }
      *

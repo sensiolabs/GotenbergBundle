@@ -82,6 +82,7 @@ trait FacturXTrait
     /**
      * The Factur-X version. (Default '1.0').
      *
+     * @deprecated since sensiolabs/gotenberg-bundle 1.5. It will be removed in 2.0.
      * @see https://gotenberg.dev/docs/8.x/manipulate-pdfs/factur-x
      *
      * @example facturxVersion('1.0')
@@ -89,6 +90,8 @@ trait FacturXTrait
     #[WithConfigurationNode(new ScalarNodeBuilder('facturx_version', restrictTo: 'string'))]
     public function facturxVersion(string $version): self
     {
+        trigger_deprecation('sensiolabs/gotenberg-bundle', '1.5', 'Calling "%s::%s()" is deprecated. It will be removed in 2.0.', static::class, __FUNCTION__);
+
         $this->logWarningIfVersionIs('<', '8.34', 'The facturxVersion option is not available.');
 
         $this->getBodyBag()->set('facturxVersion', $version);

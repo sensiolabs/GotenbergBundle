@@ -27,6 +27,8 @@ trait StampTrait
      * Adds a text stamp. Stamps are applied in order.
      * Options depend on the configured PDF engine (default: pdfcpu). For pdfcpu: font, points, color, rotation, opacity, scale, offset.
      *
+     * The options are deprecated since 1.5 and will be replaced in 2.0.
+     *
      * @param array<string, string|int|float> $options
      *
      * @see https://gotenberg.dev/docs/8.x/manipulate-pdfs/stamp-pdfs#multiple-stamps
@@ -35,6 +37,10 @@ trait StampTrait
      */
     public function addStampText(string $text, string|null $pages = null, array $options = []): static
     {
+        if ([] !== $options) {
+            trigger_deprecation('sensiolabs/gotenberg-bundle', '1.5', 'Passing options to "%s::%s()" is deprecated. They will be replaced in 2.0.', static::class, __FUNCTION__);
+        }
+
         $this->logWarningIfVersionIs('<', '8.28', 'The stamp option is not available.');
 
         if ($pages) {
@@ -62,6 +68,8 @@ trait StampTrait
      * of your application. For more information about path resolution go to
      * assets documentation.
      *
+     * The options are deprecated since 1.5 and will be replaced in 2.0.
+     *
      * @param array<string, string|int|float> $options
      *
      * @see https://gotenberg.dev/docs/8.x/manipulate-pdfs/stamp-pdfs#multiple-stamps
@@ -70,6 +78,10 @@ trait StampTrait
      */
     public function addStampImage(string|\Stringable $path, string|null $pages = null, array $options = []): static
     {
+        if ([] !== $options) {
+            trigger_deprecation('sensiolabs/gotenberg-bundle', '1.5', 'Passing options to "%s::%s()" is deprecated. They will be replaced in 2.0.', static::class, __FUNCTION__);
+        }
+
         $this->logWarningIfVersionIs('<', '8.28', 'The stamp option is not available.');
 
         if ($pages) {
@@ -97,6 +109,8 @@ trait StampTrait
      * of your application. For more information about path resolution go to
      * assets documentation.
      *
+     * The options are deprecated since 1.5 and will be replaced in 2.0.
+     *
      * @param array<string, string|int|float> $options
      *
      * @see https://gotenberg.dev/docs/8.x/manipulate-pdfs/stamp-pdfs#multiple-stamps
@@ -105,6 +119,10 @@ trait StampTrait
      */
     public function addStampPdf(string|\Stringable $path, string|null $pages = null, array $options = []): static
     {
+        if ([] !== $options) {
+            trigger_deprecation('sensiolabs/gotenberg-bundle', '1.5', 'Passing options to "%s::%s()" is deprecated. They will be replaced in 2.0.', static::class, __FUNCTION__);
+        }
+
         $this->logWarningIfVersionIs('<', '8.28', 'The stamp option is not available.');
 
         if ($pages) {
@@ -128,6 +146,8 @@ trait StampTrait
      * Adds several stamps, applied in order. An empty list removes the stamps added with this method or the addStamp*() ones.
      * They cannot be combined with the deprecated stamp* methods.
      * A 'text' entry requires an 'expression', an 'image' or 'pdf' entry requires a 'file'.
+     *
+     * The 'options' key is deprecated since 1.5 and will be replaced in 2.0.
      *
      * @param list<array{
      *     source: StampSource|string,

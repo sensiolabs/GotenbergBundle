@@ -11,7 +11,15 @@ namespace Sensiolabs\GotenbergBundle\Enumeration;
  */
 enum FacturXPdfFormat: string
 {
+    /**
+     * @deprecated since sensiolabs/gotenberg-bundle 1.5, use "Pdf3b" instead. It will be removed in 2.0.
+     */
     case Pdf3a = 'PDF/A-3a';
+
     case Pdf3b = 'PDF/A-3b';
+
+    /**
+     * @deprecated since sensiolabs/gotenberg-bundle 1.5, use "Pdf3b" instead. It will be removed in 2.0.
+     */
     case Pdf3u = 'PDF/A-3u';
 }

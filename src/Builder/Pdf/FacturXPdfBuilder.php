@@ -51,6 +51,8 @@ final class FacturXPdfBuilder extends AbstractBuilder
      * Convert the resulting PDF into the given PDF/A-3 variant, the only PDF/A family
      * that allows embedded files.
      *
+     * The PDF/A-3a and PDF/A-3u variants are deprecated since 1.5 and will be removed in 2.0: use PDF/A-3b instead.
+     *
      * @see https://gotenberg.dev/docs/8.x/manipulate-pdfs/factur-x
      *
      * @example pdfFormat(FacturXPdfFormat::Pdf3b)
@@ -61,6 +63,10 @@ final class FacturXPdfBuilder extends AbstractBuilder
         if (!$format) {
             $this->getBodyBag()->unset('pdfa');
         } else {
+            if (FacturXPdfFormat::Pdf3b !== $format) {
+                trigger_deprecation('sensiolabs/gotenberg-bundle', '1.5', 'Passing "%s" to "%s()" is deprecated, use "FacturXPdfFormat::Pdf3b" instead. It will be removed in 2.0.', $format->value, __METHOD__);
+            }
+
             $this->getBodyBag()->set('pdfa', $format);
         }
 

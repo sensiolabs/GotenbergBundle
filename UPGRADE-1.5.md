@@ -82,6 +82,38 @@ sent to Gotenberg is unchanged. All of them will be removed in 2.0.
    ;
   ```
 
+* Several options will be removed in 2.0. These ones are deprecated:
+
+  * `webhookErrorUrl()`, `webhookErrorRoute()` and the `error` key of the webhook configuration: use
+    `webhookEventsUrl()`, `webhookEventsRoute()` or the `events` key instead. The events URL requires
+    Gotenberg 8.29 and receives a `webhook.success` or a `webhook.error` JSON event.
+    The `events` key, so far only available in the `webhook` option of a builder, now also works in the named webhooks.
+  * A webhook without an events URL: it will be required in 2.0.
+  * Any metadata other than `Author`, `CreationDate`, `Creator`, `Keywords`, `ModDate`, `Producer`, `Subject` and
+    `Title`, with `metadata()`, `addMetadata()` or the `metadata` configuration key.
+  * The `field` option of `downloadFrom()` and the `DownloadFromField` enum.
+  * `autoIndexBookmarks()` and the `auto_index_bookmarks` configuration key: 2.0 will always keep the bookmarks
+    of the merged files.
+  * `bookmarks()` with a map of filename to bookmarks: pass a list, with the page numbers of the merged PDF.
+  * `firstPageOnLeft()` and the `first_page_on_left` configuration key.
+  * `nativePdfFormats()`, `facturxVersion()` and the `native_pdf_formats` and `facturx_version` configuration keys.
+  * `FacturXPdfFormat::Pdf3a` and `FacturXPdfFormat::Pdf3u`: use `FacturXPdfFormat::Pdf3b`, the default.
+  * The options of `addStampText()`, `addStampImage()`, `addStampPdf()`, `addWatermarkText()`, `addWatermarkImage()` and
+    `addWatermarkPdf()`, and the `options` key of `stamps` and `watermarks`: they have no replacement in 1.5,
+    2.0 will bring new ones. The methods themselves stay.
+
+  ```diff
+   sensiolabs_gotenberg:
+       webhook:
+           default:
+               success:
+                   url: 'https://example.com/success'
+  -            error:
+  -                url: 'https://example.com/error'
+  +            events:
+  +                url: 'https://example.com/events'
+  ```
+
 ## Bug Fixes
 
 * `GotenbergFileResult::stream()` no longer forwards hop-by-hop headers from the Gotenberg response:

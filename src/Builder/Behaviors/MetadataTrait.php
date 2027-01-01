@@ -27,6 +27,9 @@ trait MetadataTrait
      * Gotenberg's dedicated `facturx*` form fields (>= 8.34) instead of raw `XMP-fx:*`
      * metadata keys.
      *
+     * The keys other than Author, CreationDate, Creator, Keywords, ModDate, Producer, Subject
+     * and Title are deprecated since 1.5 and will be removed in 2.0.
+     *
      * @see https://gotenberg.dev/docs/8.x/convert-with-chromium/convert-html-to-pdf#metadata-pdf-engines
      * @see https://exiftool.org/TagNames/XMP.html#pdf
      *
@@ -65,6 +68,8 @@ trait MetadataTrait
     {
         $this->logWarningIfVersionIs('<', '8.3', 'The metadata option is not available.');
 
+        $this->deprecateMetadataKeys($metadata);
+
         $this->getBodyBag()->set('metadata', $metadata);
 
         return $this;
@@ -79,9 +84,26 @@ trait MetadataTrait
     {
         $this->logWarningIfVersionIs('<', '8.3', 'The metadata option is not available.');
 
+        $this->deprecateMetadataKeys([$key => $value]);
+
         $this->getBodyBag()->set('metadata', [$key => $value] + $this->getBodyBag()->get('metadata', []));
 
         return $this;
+    }
+
+    /**
+     * @param array<string, mixed> $metadata
+     */
+    private function deprecateMetadataKeys(array $metadata): void
+    {
+        $supported = ['Author', 'CreationDate', 'Creator', 'Keywords', 'ModDate', 'Producer', 'Subject', 'Title'];
+
+        $deprecated = array_diff(array_keys($metadata), $supported);
+        if ([] === $deprecated) {
+            return;
+        }
+
+        trigger_deprecation('sensiolabs/gotenberg-bundle', '1.5', 'Setting the "%s" metadata with "%s" is deprecated, only "%s" will be supported in 2.0.', implode('", "', $deprecated), static::class, implode('", "', $supported));
     }
 
     #[NormalizeGotenbergPayload]

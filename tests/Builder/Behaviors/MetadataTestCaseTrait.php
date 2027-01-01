@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sensiolabs\GotenbergBundle\Tests\Builder\Behaviors;
 
 use Sensiolabs\GotenbergBundle\Builder\BuilderInterface;
+use Sensiolabs\GotenbergBundle\Tests\CollectDeprecationsTrait;
 
 /**
  * @template T of BuilderInterface
@@ -13,6 +14,8 @@ trait MetadataTestCaseTrait
 {
     /** @use BehaviorTrait<T> */
     use BehaviorTrait;
+
+    use CollectDeprecationsTrait;
 
     abstract protected function assertGotenbergFormData(string $field, string $expectedValue): void;
 
@@ -70,5 +73,30 @@ trait MetadataTestCaseTrait
         ;
 
         $this->assertGotenbergFormData('metadata', '{"XMP-fx:DocumentType":"INVOICE","Author":"SensioLabs"}');
+    }
+
+    public function testUnsupportedMetadataAreDeprecated(): void
+    {
+        $builder = $this->getDefaultBuilder();
+
+        $deprecations = $this->collectDeprecations(static function () use ($builder): void {
+            $builder->metadata(['Author' => 'SensioLabs', 'Copyright' => 'SensioLabs', 'Trapped' => 'True'])->addMetadata('XMP-fx:DocumentType', 'INVOICE');
+        });
+
+        self::assertSame([
+            \sprintf('Since sensiolabs/gotenberg-bundle 1.5: Setting the "Copyright", "Trapped" metadata with "%s" is deprecated, only "Author", "CreationDate", "Creator", "Keywords", "ModDate", "Producer", "Subject", "Title" will be supported in 2.0.', $builder::class),
+            \sprintf('Since sensiolabs/gotenberg-bundle 1.5: Setting the "XMP-fx:DocumentType" metadata with "%s" is deprecated, only "Author", "CreationDate", "Creator", "Keywords", "ModDate", "Producer", "Subject", "Title" will be supported in 2.0.', $builder::class),
+        ], $deprecations);
+    }
+
+    public function testStandardMetadataAreNotDeprecated(): void
+    {
+        $builder = $this->getDefaultBuilder();
+
+        $deprecations = $this->collectDeprecations(static function () use ($builder): void {
+            $builder->metadata(['Author' => 'a', 'CreationDate' => 'b', 'Creator' => 'c', 'Keywords' => 'd', 'ModDate' => 'e', 'Producer' => 'f', 'Subject' => 'g', 'Title' => 'h'])->addMetadata('Title', 'i');
+        });
+
+        self::assertSame([], $deprecations);
     }
 }

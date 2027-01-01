@@ -156,8 +156,10 @@ trait WebhookTrait
     }
 
     /**
-     * Sets the webhook for cases of success.
+     * Sets the webhook for cases of error.
      * Optionally sets a custom HTTP method for such endpoint among : POST, PUT or PATCH.
+     *
+     * @deprecated since sensiolabs/gotenberg-bundle 1.5, use "webhookEventsUrl()" instead. It will be removed in 2.0.
      *
      * @param 'POST'|'PUT'|'PATCH'|null $method
      *
@@ -165,12 +167,9 @@ trait WebhookTrait
      */
     public function webhookErrorUrl(string $url, string|null $method = null): static
     {
-        $this->getHeadersBag()->set('Gotenberg-Webhook-Error-Url', $url);
-        if ($method) {
-            $this->getHeadersBag()->set('Gotenberg-Webhook-Error-Method', $method);
-        }
+        trigger_deprecation('sensiolabs/gotenberg-bundle', '1.5', 'Calling "%s::%s()" is deprecated, use "webhookEventsUrl()" instead. It will be removed in 2.0.', static::class, __FUNCTION__);
 
-        return $this;
+        return $this->setWebhookErrorHeaders($url, $method);
     }
 
     /**
@@ -238,6 +237,10 @@ trait WebhookTrait
     #[NormalizeGotenbergHeaders]
     private function normalizeWebhookHeaders(): \Generator
     {
+        if (null !== $this->getHeadersBag()->get('Gotenberg-Webhook-Url') && null === $this->getHeadersBag()->get('Gotenberg-Webhook-Events-Url')) {
+            trigger_deprecation('sensiolabs/gotenberg-bundle', '1.5', 'Using a webhook without an events URL with "%s" is deprecated, call "webhookEventsUrl()" or "webhookEventsRoute()" too. It will be required in 2.0.', static::class);
+        }
+
         yield 'Gotenberg-Webhook-Extra-Http-Headers' => NormalizerFactory::json();
     }
 
@@ -258,6 +261,8 @@ trait WebhookTrait
     /**
      * Sets the webhook route with params and method for cases of error.
      *
+     * @deprecated since sensiolabs/gotenberg-bundle 1.5, use "webhookEventsRoute()" instead. It will be removed in 2.0.
+     *
      * @param string                    $route      #Route
      * @param array<string, mixed>      $parameters
      * @param 'PATCH'|'POST'|'PUT'|null $method
@@ -266,11 +271,13 @@ trait WebhookTrait
      */
     public function webhookErrorRoute(string $route, array $parameters = [], string|null $method = null): static
     {
-        return $this->webhookErrorUrl($this->getUrlGenerator()->generate($route, $parameters, UrlGeneratorInterface::ABSOLUTE_URL), $method);
+        trigger_deprecation('sensiolabs/gotenberg-bundle', '1.5', 'Calling "%s::%s()" is deprecated, use "webhookEventsRoute()" instead. It will be removed in 2.0.', static::class, __FUNCTION__);
+
+        return $this->setWebhookErrorHeaders($this->getUrlGenerator()->generate($route, $parameters, UrlGeneratorInterface::ABSOLUTE_URL), $method);
     }
 
     /**
-     * Providing an existing $name from the configuration file, it will correctly set both success and error webhook URLs as well as extra_http_headers if defined.
+     * Providing an existing $name from the configuration file, it will correctly set the success, error and events webhook URLs as well as extra_http_headers if defined.
      *
      * @example webhookConfiguration('my_webhook_config')
      */
@@ -283,17 +290,35 @@ trait WebhookTrait
                 $webhookConfiguration['success']['url'],
                 $webhookConfiguration['success']['method'],
             )
-            ->webhookErrorUrl(
+            // The registry always gives an error URL, the success one by default: this must not trigger a deprecation.
+            ->setWebhookErrorHeaders(
                 $webhookConfiguration['error']['url'],
                 $webhookConfiguration['error']['method'],
             )
         ;
+
+        if (isset($webhookConfiguration['events'])) {
+            $result = $result->webhookEventsUrl($webhookConfiguration['events']['url']);
+        }
 
         if (\array_key_exists('extra_http_headers', $webhookConfiguration)) {
             $result = $result->webhookExtraHeaders($webhookConfiguration['extra_http_headers']);
         }
 
         return $result;
+    }
+
+    /**
+     * @param 'POST'|'PUT'|'PATCH'|null $method
+     */
+    private function setWebhookErrorHeaders(string $url, string|null $method): static
+    {
+        $this->getHeadersBag()->set('Gotenberg-Webhook-Error-Url', $url);
+        if ($method) {
+            $this->getHeadersBag()->set('Gotenberg-Webhook-Error-Method', $method);
+        }
+
+        return $this;
     }
 
     /**

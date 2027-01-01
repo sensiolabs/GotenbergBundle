@@ -23,6 +23,7 @@ final class WebhookConfigurationRegistry implements WebhookConfigurationRegistry
      *          url: string,
      *          method: 'POST'|'PUT'|'PATCH'|null,
      *      },
+     *      events?: array{url: string},
      *      extra_http_headers?: array<string, mixed>
      *  }>
      */
@@ -35,7 +36,7 @@ final class WebhookConfigurationRegistry implements WebhookConfigurationRegistry
     }
 
     /**
-     * @param array{success: WebhookDefinition, error?: WebhookDefinition, extra_http_headers?: array<string, mixed>} $configuration
+     * @param array{success: WebhookDefinition, error?: WebhookDefinition, events?: WebhookDefinition, extra_http_headers?: array<string, mixed>} $configuration
      */
     public function add(string $name, array $configuration): void
     {
@@ -59,6 +60,10 @@ final class WebhookConfigurationRegistry implements WebhookConfigurationRegistry
             }
 
             $namedConfiguration = ['success' => $success, 'error' => $error];
+
+            if (isset($configuration['events'])) {
+                $namedConfiguration['events'] = ['url' => $this->processWebhookConfiguration($configuration['events'])];
+            }
 
             if (\array_key_exists('extra_http_headers', $configuration) && [] !== $configuration['extra_http_headers']) {
                 $namedConfiguration['extra_http_headers'] = $configuration['extra_http_headers'];

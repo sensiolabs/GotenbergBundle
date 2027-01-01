@@ -24,6 +24,8 @@ trait BookmarksTrait
      * When provided as a map of filename to bookmarks, page indexes are shifted per file before merging.
      * The `children` property allows nesting bookmarks to create a hierarchical table of contents.
      *
+     * The map is deprecated since 1.5 and will be removed in 2.0: use a list, with the page numbers of the merged PDF.
+     *
      * @param list<Bookmark>|array<string, list<Bookmark>> $bookmarks
      *
      * @see https://gotenberg.dev/docs/8.x/manipulate-pdfs/merge-pdfs#bookmarks-pdf-engines
@@ -34,6 +36,10 @@ trait BookmarksTrait
     public function bookmarks(array $bookmarks): static
     {
         $this->logWarningIfVersionIs('<', '8.28', 'The option bookmarks is not available.');
+
+        if (!array_is_list($bookmarks)) {
+            trigger_deprecation('sensiolabs/gotenberg-bundle', '1.5', 'Passing a map of filename to bookmarks to "%s::%s()" is deprecated, pass a list with the page numbers of the merged PDF instead. It will be removed in 2.0.', static::class, __FUNCTION__);
+        }
 
         $this->getBodyBag()->set('bookmarks', $bookmarks);
 
@@ -74,6 +80,7 @@ trait BookmarksTrait
      * Extracts existing bookmarks from input files and offsets their page numbers
      * based on their position in the merged document (default false).
      *
+     * @deprecated since sensiolabs/gotenberg-bundle 1.5. It will be removed in 2.0.
      * @see https://gotenberg.dev/docs/8.x/manipulate-pdfs/merge-pdfs#bookmarks-pdf-engines
      *
      * @example autoIndexBookmarks() // is same as `->autoIndexBookmarks(true)`
@@ -81,6 +88,8 @@ trait BookmarksTrait
     #[WithConfigurationNode(new BooleanNodeBuilder('auto_index_bookmarks'))]
     public function autoIndexBookmarks(bool $bool = true): static
     {
+        trigger_deprecation('sensiolabs/gotenberg-bundle', '1.5', 'Calling "%s::%s()" is deprecated. It will be removed in 2.0.', static::class, __FUNCTION__);
+
         $this->logWarningIfVersionIs('<', '8.28', 'The option autoIndexBookmarks is not available.');
 
         $this->getBodyBag()->set('autoIndexBookmarks', $bool);

@@ -134,4 +134,18 @@ final class FacturXPdfBuilderTest extends GotenbergBuilderTestCase
             ->generate()
         ;
     }
+
+    public function testPdfFormatsOtherThanPdf3bAreDeprecated(): void
+    {
+        $builder = $this->getBuilder();
+
+        $deprecations = $this->collectDeprecations(static function () use ($builder): void {
+            $builder->pdfFormat(FacturXPdfFormat::Pdf3a)->pdfFormat(FacturXPdfFormat::Pdf3u)->pdfFormat(FacturXPdfFormat::Pdf3b)->pdfFormat(null);
+        });
+
+        self::assertSame([
+            'Since sensiolabs/gotenberg-bundle 1.5: Passing "PDF/A-3a" to "Sensiolabs\GotenbergBundle\Builder\Pdf\FacturXPdfBuilder::pdfFormat()" is deprecated, use "FacturXPdfFormat::Pdf3b" instead. It will be removed in 2.0.',
+            'Since sensiolabs/gotenberg-bundle 1.5: Passing "PDF/A-3u" to "Sensiolabs\GotenbergBundle\Builder\Pdf\FacturXPdfBuilder::pdfFormat()" is deprecated, use "FacturXPdfFormat::Pdf3b" instead. It will be removed in 2.0.',
+        ], $deprecations);
+    }
 }

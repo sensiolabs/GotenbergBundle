@@ -38,6 +38,8 @@ sensiolabs_gotenberg:
 
                 # HTTP method to use on that endpoint.
                 method:               null # One of "POST"; "PUT"; "PATCH"
+
+            # Deprecated since 1.5, use "events" instead.
             error:
 
                 # The URL to call.
@@ -52,6 +54,19 @@ sensiolabs_gotenberg:
 
                 # HTTP method to use on that endpoint.
                 method:               null # One of "POST"; "PUT"; "PATCH"
+
+            # Receives a JSON event after each webhook, errors included. Requires Gotenberg 8.29.
+            events:
+
+                # The URL to call.
+                url:                  ~
+
+                # Route configuration.
+                route:                ~
+
+                  # Examples:
+                  # - 'https://webhook.site/#!/view/{some-token}'
+                  # - [my_route, { param1: value1, param2: value2 }]
 
             # HTTP headers to send back to both success and error endpoints - default None. https://gotenberg.dev/docs/8.x/webhook
             extra_http_headers:
@@ -136,8 +151,8 @@ sensiolabs_gotenberg:
         default:
             success:
                 url: 'https://webhook.site/#!/view/{some-success-uuid}'
-            error:
-                url: 'https://webhook.site/#!/view/{some-error-uuid}'
+            events:
+                url: 'https://webhook.site/#!/view/{some-events-uuid}'
     default_options:
         pdf:
             html:
@@ -157,8 +172,8 @@ sensiolabs_gotenberg:
                 webhook:
                     success:
                         url: 'https://webhook.site/#!/view/{some-other-uuid}'
-                    error:
-                        url: 'https://webhook.site/#!/view/{some-error-uuid}'
+                    events:
+                        url: 'https://webhook.site/#!/view/{some-events-uuid}'
 ```
 
 ### At runtime
@@ -180,7 +195,8 @@ Or you can also define manually using :
 
 ```diff
 $builder = $this->gotenberg->pdf()->html()
-+    ->webhookUrl($this->router->generate('my_route'))
++    ->webhookRoute('my_route')
++    ->webhookEventsRoute('my_events_route')
     ->header('header.html.twig')
     ->content('html.html.twig', ['name' => 'Plop'])
     ->fileName('html.pdf')
@@ -197,3 +213,7 @@ $builder = $this->gotenberg->pdf()->html()
 
 > [!NOTE]  
 > If only success URL is set, error URL will fallback to the success one.
+
+> [!WARNING]
+> Since 1.5, the `error` key, `->webhookErrorUrl()` and `->webhookErrorRoute()` are deprecated, and so is a webhook
+> without an events URL. The events URL will be required in 2.0 and receives the errors, as a `webhook.error` JSON event.

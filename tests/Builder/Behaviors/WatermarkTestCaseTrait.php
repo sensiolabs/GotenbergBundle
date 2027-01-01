@@ -359,4 +359,32 @@ trait WatermarkTestCaseTrait
 
         return $values;
     }
+
+    public function testWatermarkOptionsAreDeprecated(): void
+    {
+        $this->container->set('asset_base_dir_formatter', new AssetBaseDirFormatter(self::FIXTURE_DIR, [self::FIXTURE_DIR]));
+        $builder = $this->getDefaultBuilderWithoutDeprecatedWatermark();
+
+        $deprecations = $this->collectDeprecations(static function () use ($builder): void {
+            $builder->addWatermarkText('A', options: ['opacity' => '0.5'])->addWatermarkImage('assets/logo.png', options: ['opacity' => '0.5'])->addWatermarkPdf('pdf/simple_pdf.pdf', options: ['opacity' => '0.5']);
+        });
+
+        self::assertSame([
+            \sprintf('Since sensiolabs/gotenberg-bundle 1.5: Passing options to "%s::addWatermarkText()" is deprecated. They will be replaced in 2.0.', $builder::class),
+            \sprintf('Since sensiolabs/gotenberg-bundle 1.5: Passing options to "%s::addWatermarkImage()" is deprecated. They will be replaced in 2.0.', $builder::class),
+            \sprintf('Since sensiolabs/gotenberg-bundle 1.5: Passing options to "%s::addWatermarkPdf()" is deprecated. They will be replaced in 2.0.', $builder::class),
+        ], $deprecations);
+    }
+
+    public function testWatermarksWithoutOptionsAreNotDeprecated(): void
+    {
+        $this->container->set('asset_base_dir_formatter', new AssetBaseDirFormatter(self::FIXTURE_DIR, [self::FIXTURE_DIR]));
+        $builder = $this->getDefaultBuilderWithoutDeprecatedWatermark();
+
+        $deprecations = $this->collectDeprecations(static function () use ($builder): void {
+            $builder->addWatermarkText('A', pages: '1')->addWatermarkImage('assets/logo.png')->addWatermarkPdf('pdf/simple_pdf.pdf');
+        });
+
+        self::assertSame([], $deprecations);
+    }
 }
