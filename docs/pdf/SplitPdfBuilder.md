@@ -107,7 +107,7 @@ return $gotenberg
 ```
 
 ### addStampImage(Stringable|string \$path, ?string \$pages, array \$options)
-Adds an image stamp. Stamps are applied in order.<br />Options depend on the configured PDF engine (default: pdfcpu).<br /><br />As asset files, by default the file is fetched in the assets folder<br />of your application. For more information about path resolution go to<br />assets documentation.<br /><br />The options are deprecated since 1.5 and will be replaced in 2.0.<br />
+Adds an image stamp. Stamps are applied in order.<br />Options depend on the configured PDF engine (default: pdfcpu).<br /><br />As asset files, by default the file is fetched in the assets folder<br />of your application. For more information about path resolution go to<br />assets documentation.<br />
 
 > [!TIP]
 > See: [https://gotenberg.dev/docs/8.x/manipulate-pdfs/stamp-pdfs#multiple-stamps](https://gotenberg.dev/docs/8.x/manipulate-pdfs/stamp-pdfs#multiple-stamps)
@@ -122,7 +122,7 @@ return $gotenberg
 ```
 
 ### addStampPdf(Stringable|string \$path, ?string \$pages, array \$options)
-Adds a PDF stamp. Stamps are applied in order.<br />Options depend on the configured PDF engine (default: pdfcpu).<br /><br />As asset files, by default the file is fetched in the assets folder<br />of your application. For more information about path resolution go to<br />assets documentation.<br /><br />The options are deprecated since 1.5 and will be replaced in 2.0.<br />
+Adds a PDF stamp. Stamps are applied in order.<br />Options depend on the configured PDF engine (default: pdfcpu).<br /><br />As asset files, by default the file is fetched in the assets folder<br />of your application. For more information about path resolution go to<br />assets documentation.<br />
 
 > [!TIP]
 > See: [https://gotenberg.dev/docs/8.x/manipulate-pdfs/stamp-pdfs#multiple-stamps](https://gotenberg.dev/docs/8.x/manipulate-pdfs/stamp-pdfs#multiple-stamps)
@@ -137,7 +137,7 @@ return $gotenberg
 ```
 
 ### addStampText(string \$text, ?string \$pages, array \$options)
-Adds a text stamp. Stamps are applied in order.<br />Options depend on the configured PDF engine (default: pdfcpu). For pdfcpu: font, points, color, rotation, opacity, scale, offset.<br /><br />The options are deprecated since 1.5 and will be replaced in 2.0.<br />
+Adds a text stamp. Stamps are applied in order.<br />Options depend on the configured PDF engine (default: pdfcpu). For pdfcpu: font, points, color, rotation, opacity, scale, offset.<br />
 
 > [!TIP]
 > See: [https://gotenberg.dev/docs/8.x/manipulate-pdfs/stamp-pdfs#multiple-stamps](https://gotenberg.dev/docs/8.x/manipulate-pdfs/stamp-pdfs#multiple-stamps)
@@ -152,7 +152,7 @@ return $gotenberg
 ```
 
 ### addWatermarkImage(Stringable|string \$path, ?string \$pages, array \$options)
-Adds an image watermark. Watermarks are applied in order.<br />Options depend on the configured PDF engine (default: pdfcpu).<br /><br />As asset files, by default the file is fetched in the assets folder<br />of your application. For more information about path resolution go to<br />assets documentation.<br /><br />The options are deprecated since 1.5 and will be replaced in 2.0.<br />
+Adds an image watermark. Watermarks are applied in order.<br />Options depend on the configured PDF engine (default: pdfcpu).<br /><br />As asset files, by default the file is fetched in the assets folder<br />of your application. For more information about path resolution go to<br />assets documentation.<br />
 
 > [!TIP]
 > See: [https://gotenberg.dev/docs/8.x/manipulate-pdfs/watermark-pdfs#multiple-watermarks](https://gotenberg.dev/docs/8.x/manipulate-pdfs/watermark-pdfs#multiple-watermarks)
@@ -167,7 +167,7 @@ return $gotenberg
 ```
 
 ### addWatermarkPdf(Stringable|string \$path, ?string \$pages, array \$options)
-Adds a PDF watermark. Watermarks are applied in order.<br />Options depend on the configured PDF engine (default: pdfcpu).<br /><br />As asset files, by default the file is fetched in the assets folder<br />of your application. For more information about path resolution go to<br />assets documentation.<br /><br />The options are deprecated since 1.5 and will be replaced in 2.0.<br />
+Adds a PDF watermark. Watermarks are applied in order.<br />Options depend on the configured PDF engine (default: pdfcpu).<br /><br />As asset files, by default the file is fetched in the assets folder<br />of your application. For more information about path resolution go to<br />assets documentation.<br />
 
 > [!TIP]
 > See: [https://gotenberg.dev/docs/8.x/manipulate-pdfs/watermark-pdfs#multiple-watermarks](https://gotenberg.dev/docs/8.x/manipulate-pdfs/watermark-pdfs#multiple-watermarks)
@@ -182,7 +182,7 @@ return $gotenberg
 ```
 
 ### addWatermarkText(string \$text, ?string \$pages, array \$options)
-Adds a text watermark. Watermarks are applied in order.<br />Options depend on the configured PDF engine (default: pdfcpu), e.g. font, color, rotation, opacity, scaling.<br /><br />The options are deprecated since 1.5 and will be replaced in 2.0.<br />
+Adds a text watermark. Watermarks are applied in order.<br />Options depend on the configured PDF engine (default: pdfcpu), e.g. font, color, rotation, opacity, scaling.<br />
 
 > [!TIP]
 > See: [https://gotenberg.dev/docs/8.x/manipulate-pdfs/watermark-pdfs#multiple-watermarks](https://gotenberg.dev/docs/8.x/manipulate-pdfs/watermark-pdfs#multiple-watermarks)
@@ -435,7 +435,7 @@ Deprecated, use addStampText(), addStampImage() or addStampPdf() instead.<br />T
 > See: [https://gotenberg.dev/docs/8.x/manipulate-pdfs/stamp-pdfs](https://gotenberg.dev/docs/8.x/manipulate-pdfs/stamp-pdfs)
 
 ### stamps(array \$stamps)
-Adds several stamps, applied in order. An empty list removes the stamps added with this method or the addStamp*() ones.<br />They cannot be combined with the deprecated stamp* methods.<br />A 'text' entry requires an 'expression', an 'image' or 'pdf' entry requires a 'file'.<br /><br />The 'options' key is deprecated since 1.5 and will be replaced in 2.0.<br />
+Adds several stamps, applied in order. An empty list removes the stamps added with this method or the addStamp*() ones.<br />They cannot be combined with the deprecated stamp* methods.<br />A 'text' entry requires an 'expression', an 'image' or 'pdf' entry requires a 'file'.<br />
 
 > [!TIP]
 > See: [https://gotenberg.dev/docs/8.x/manipulate-pdfs/stamp-pdfs#multiple-stamps](https://gotenberg.dev/docs/8.x/manipulate-pdfs/stamp-pdfs#multiple-stamps)
@@ -495,7 +495,7 @@ Deprecated, use addWatermarkText(), addWatermarkImage() or addWatermarkPdf() ins
 > See: [https://gotenberg.dev/docs/8.x/manipulate-pdfs/watermark-pdfs](https://gotenberg.dev/docs/8.x/manipulate-pdfs/watermark-pdfs)
 
 ### watermarks(array \$watermarks)
-Adds several watermarks, applied in order. An empty list removes the watermarks added with this method or the addWatermark*() ones.<br />They cannot be combined with the deprecated watermark* methods.<br />A 'text' entry requires an 'expression', an 'image' or 'pdf' entry requires a 'file'.<br /><br />The 'options' key is deprecated since 1.5 and will be replaced in 2.0.<br />
+Adds several watermarks, applied in order. An empty list removes the watermarks added with this method or the addWatermark*() ones.<br />They cannot be combined with the deprecated watermark* methods.<br />A 'text' entry requires an 'expression', an 'image' or 'pdf' entry requires a 'file'.<br />
 
 > [!TIP]
 > See: [https://gotenberg.dev/docs/8.x/manipulate-pdfs/watermark-pdfs#multiple-watermarks](https://gotenberg.dev/docs/8.x/manipulate-pdfs/watermark-pdfs#multiple-watermarks)

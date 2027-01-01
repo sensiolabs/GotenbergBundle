@@ -25,7 +25,7 @@
 - [webhookUrl](#webhookurlstring-url-string-method)
 
 ### addWatermarkImage(Stringable|string \$path, ?string \$pages, array \$options)
-Adds an image watermark. Watermarks are applied in order.<br />Options depend on the configured PDF engine (default: pdfcpu).<br /><br />As asset files, by default the file is fetched in the assets folder<br />of your application. For more information about path resolution go to<br />assets documentation.<br /><br />The options are deprecated since 1.5 and will be replaced in 2.0.<br />
+Adds an image watermark. Watermarks are applied in order.<br />Options depend on the configured PDF engine (default: pdfcpu).<br /><br />As asset files, by default the file is fetched in the assets folder<br />of your application. For more information about path resolution go to<br />assets documentation.<br />
 
 > [!TIP]
 > See: [https://gotenberg.dev/docs/8.x/manipulate-pdfs/watermark-pdfs#multiple-watermarks](https://gotenberg.dev/docs/8.x/manipulate-pdfs/watermark-pdfs#multiple-watermarks)
@@ -40,7 +40,7 @@ return $gotenberg
 ```
 
 ### addWatermarkPdf(Stringable|string \$path, ?string \$pages, array \$options)
-Adds a PDF watermark. Watermarks are applied in order.<br />Options depend on the configured PDF engine (default: pdfcpu).<br /><br />As asset files, by default the file is fetched in the assets folder<br />of your application. For more information about path resolution go to<br />assets documentation.<br /><br />The options are deprecated since 1.5 and will be replaced in 2.0.<br />
+Adds a PDF watermark. Watermarks are applied in order.<br />Options depend on the configured PDF engine (default: pdfcpu).<br /><br />As asset files, by default the file is fetched in the assets folder<br />of your application. For more information about path resolution go to<br />assets documentation.<br />
 
 > [!TIP]
 > See: [https://gotenberg.dev/docs/8.x/manipulate-pdfs/watermark-pdfs#multiple-watermarks](https://gotenberg.dev/docs/8.x/manipulate-pdfs/watermark-pdfs#multiple-watermarks)
@@ -55,7 +55,7 @@ return $gotenberg
 ```
 
 ### addWatermarkText(string \$text, ?string \$pages, array \$options)
-Adds a text watermark. Watermarks are applied in order.<br />Options depend on the configured PDF engine (default: pdfcpu), e.g. font, color, rotation, opacity, scaling.<br /><br />The options are deprecated since 1.5 and will be replaced in 2.0.<br />
+Adds a text watermark. Watermarks are applied in order.<br />Options depend on the configured PDF engine (default: pdfcpu), e.g. font, color, rotation, opacity, scaling.<br />
 
 > [!TIP]
 > See: [https://gotenberg.dev/docs/8.x/manipulate-pdfs/watermark-pdfs#multiple-watermarks](https://gotenberg.dev/docs/8.x/manipulate-pdfs/watermark-pdfs#multiple-watermarks)
@@ -145,7 +145,7 @@ Deprecated, use addWatermarkText(), addWatermarkImage() or addWatermarkPdf() ins
 > See: [https://gotenberg.dev/docs/8.x/manipulate-pdfs/watermark-pdfs](https://gotenberg.dev/docs/8.x/manipulate-pdfs/watermark-pdfs)
 
 ### watermarks(array \$watermarks)
-Adds several watermarks, applied in order. An empty list removes the watermarks added with this method or the addWatermark*() ones.<br />They cannot be combined with the deprecated watermark* methods.<br />A 'text' entry requires an 'expression', an 'image' or 'pdf' entry requires a 'file'.<br /><br />The 'options' key is deprecated since 1.5 and will be replaced in 2.0.<br />
+Adds several watermarks, applied in order. An empty list removes the watermarks added with this method or the addWatermark*() ones.<br />They cannot be combined with the deprecated watermark* methods.<br />A 'text' entry requires an 'expression', an 'image' or 'pdf' entry requires a 'file'.<br />
 
 > [!TIP]
 > See: [https://gotenberg.dev/docs/8.x/manipulate-pdfs/watermark-pdfs#multiple-watermarks](https://gotenberg.dev/docs/8.x/manipulate-pdfs/watermark-pdfs#multiple-watermarks)

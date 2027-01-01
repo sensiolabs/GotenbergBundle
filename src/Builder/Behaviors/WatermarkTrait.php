@@ -27,8 +27,6 @@ trait WatermarkTrait
      * Adds a text watermark. Watermarks are applied in order.
      * Options depend on the configured PDF engine (default: pdfcpu), e.g. font, color, rotation, opacity, scaling.
      *
-     * The options are deprecated since 1.5 and will be replaced in 2.0.
-     *
      * @param array<string, string|int|float> $options
      *
      * @see https://gotenberg.dev/docs/8.x/manipulate-pdfs/watermark-pdfs#multiple-watermarks
@@ -37,10 +35,6 @@ trait WatermarkTrait
      */
     public function addWatermarkText(string $text, string|null $pages = null, array $options = []): static
     {
-        if ([] !== $options) {
-            trigger_deprecation('sensiolabs/gotenberg-bundle', '1.5', 'Passing options to "%s::%s()" is deprecated. They will be replaced in 2.0.', static::class, __FUNCTION__);
-        }
-
         $this->logWarningIfVersionIs('<', '8.28', 'The watermark option is not available.');
 
         if ($pages) {
@@ -68,8 +62,6 @@ trait WatermarkTrait
      * of your application. For more information about path resolution go to
      * assets documentation.
      *
-     * The options are deprecated since 1.5 and will be replaced in 2.0.
-     *
      * @param array<string, string|int|float> $options
      *
      * @see https://gotenberg.dev/docs/8.x/manipulate-pdfs/watermark-pdfs#multiple-watermarks
@@ -78,10 +70,6 @@ trait WatermarkTrait
      */
     public function addWatermarkImage(string|\Stringable $path, string|null $pages = null, array $options = []): static
     {
-        if ([] !== $options) {
-            trigger_deprecation('sensiolabs/gotenberg-bundle', '1.5', 'Passing options to "%s::%s()" is deprecated. They will be replaced in 2.0.', static::class, __FUNCTION__);
-        }
-
         $this->logWarningIfVersionIs('<', '8.28', 'The watermark option is not available.');
 
         if ($pages) {
@@ -109,8 +97,6 @@ trait WatermarkTrait
      * of your application. For more information about path resolution go to
      * assets documentation.
      *
-     * The options are deprecated since 1.5 and will be replaced in 2.0.
-     *
      * @param array<string, string|int|float> $options
      *
      * @see https://gotenberg.dev/docs/8.x/manipulate-pdfs/watermark-pdfs#multiple-watermarks
@@ -119,10 +105,6 @@ trait WatermarkTrait
      */
     public function addWatermarkPdf(string|\Stringable $path, string|null $pages = null, array $options = []): static
     {
-        if ([] !== $options) {
-            trigger_deprecation('sensiolabs/gotenberg-bundle', '1.5', 'Passing options to "%s::%s()" is deprecated. They will be replaced in 2.0.', static::class, __FUNCTION__);
-        }
-
         $this->logWarningIfVersionIs('<', '8.28', 'The watermark option is not available.');
 
         if ($pages) {
@@ -146,8 +128,6 @@ trait WatermarkTrait
      * Adds several watermarks, applied in order. An empty list removes the watermarks added with this method or the addWatermark*() ones.
      * They cannot be combined with the deprecated watermark* methods.
      * A 'text' entry requires an 'expression', an 'image' or 'pdf' entry requires a 'file'.
-     *
-     * The 'options' key is deprecated since 1.5 and will be replaced in 2.0.
      *
      * @param list<array{
      *     source: WatermarkSource|string,

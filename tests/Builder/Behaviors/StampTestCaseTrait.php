@@ -345,32 +345,4 @@ trait StampTestCaseTrait
 
         return $values;
     }
-
-    public function testStampOptionsAreDeprecated(): void
-    {
-        $this->container->set('asset_base_dir_formatter', new AssetBaseDirFormatter(self::FIXTURE_DIR, [self::FIXTURE_DIR]));
-        $builder = $this->getDefaultBuilderWithoutDeprecatedStamp();
-
-        $deprecations = $this->collectDeprecations(static function () use ($builder): void {
-            $builder->addStampText('A', options: ['opacity' => '0.5'])->addStampImage('assets/logo.png', options: ['opacity' => '0.5'])->addStampPdf('pdf/simple_pdf.pdf', options: ['opacity' => '0.5']);
-        });
-
-        self::assertSame([
-            \sprintf('Since sensiolabs/gotenberg-bundle 1.5: Passing options to "%s::addStampText()" is deprecated. They will be replaced in 2.0.', $builder::class),
-            \sprintf('Since sensiolabs/gotenberg-bundle 1.5: Passing options to "%s::addStampImage()" is deprecated. They will be replaced in 2.0.', $builder::class),
-            \sprintf('Since sensiolabs/gotenberg-bundle 1.5: Passing options to "%s::addStampPdf()" is deprecated. They will be replaced in 2.0.', $builder::class),
-        ], $deprecations);
-    }
-
-    public function testStampsWithoutOptionsAreNotDeprecated(): void
-    {
-        $this->container->set('asset_base_dir_formatter', new AssetBaseDirFormatter(self::FIXTURE_DIR, [self::FIXTURE_DIR]));
-        $builder = $this->getDefaultBuilderWithoutDeprecatedStamp();
-
-        $deprecations = $this->collectDeprecations(static function () use ($builder): void {
-            $builder->addStampText('A', pages: '1')->addStampImage('assets/logo.png')->addStampPdf('pdf/simple_pdf.pdf');
-        });
-
-        self::assertSame([], $deprecations);
-    }
 }

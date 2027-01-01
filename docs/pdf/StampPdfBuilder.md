@@ -61,7 +61,7 @@ class YourController
 - [webhookUrl](#webhookurlstring-url-string-method)
 
 ### addStampImage(Stringable|string \$path, ?string \$pages, array \$options)
-Adds an image stamp. Stamps are applied in order.<br />Options depend on the configured PDF engine (default: pdfcpu).<br /><br />As asset files, by default the file is fetched in the assets folder<br />of your application. For more information about path resolution go to<br />assets documentation.<br /><br />The options are deprecated since 1.5 and will be replaced in 2.0.<br />
+Adds an image stamp. Stamps are applied in order.<br />Options depend on the configured PDF engine (default: pdfcpu).<br /><br />As asset files, by default the file is fetched in the assets folder<br />of your application. For more information about path resolution go to<br />assets documentation.<br />
 
 > [!TIP]
 > See: [https://gotenberg.dev/docs/8.x/manipulate-pdfs/stamp-pdfs#multiple-stamps](https://gotenberg.dev/docs/8.x/manipulate-pdfs/stamp-pdfs#multiple-stamps)
@@ -76,7 +76,7 @@ return $gotenberg
 ```
 
 ### addStampPdf(Stringable|string \$path, ?string \$pages, array \$options)
-Adds a PDF stamp. Stamps are applied in order.<br />Options depend on the configured PDF engine (default: pdfcpu).<br /><br />As asset files, by default the file is fetched in the assets folder<br />of your application. For more information about path resolution go to<br />assets documentation.<br /><br />The options are deprecated since 1.5 and will be replaced in 2.0.<br />
+Adds a PDF stamp. Stamps are applied in order.<br />Options depend on the configured PDF engine (default: pdfcpu).<br /><br />As asset files, by default the file is fetched in the assets folder<br />of your application. For more information about path resolution go to<br />assets documentation.<br />
 
 > [!TIP]
 > See: [https://gotenberg.dev/docs/8.x/manipulate-pdfs/stamp-pdfs#multiple-stamps](https://gotenberg.dev/docs/8.x/manipulate-pdfs/stamp-pdfs#multiple-stamps)
@@ -91,7 +91,7 @@ return $gotenberg
 ```
 
 ### addStampText(string \$text, ?string \$pages, array \$options)
-Adds a text stamp. Stamps are applied in order.<br />Options depend on the configured PDF engine (default: pdfcpu). For pdfcpu: font, points, color, rotation, opacity, scale, offset.<br /><br />The options are deprecated since 1.5 and will be replaced in 2.0.<br />
+Adds a text stamp. Stamps are applied in order.<br />Options depend on the configured PDF engine (default: pdfcpu). For pdfcpu: font, points, color, rotation, opacity, scale, offset.<br />
 
 > [!TIP]
 > See: [https://gotenberg.dev/docs/8.x/manipulate-pdfs/stamp-pdfs#multiple-stamps](https://gotenberg.dev/docs/8.x/manipulate-pdfs/stamp-pdfs#multiple-stamps)
@@ -181,7 +181,7 @@ Deprecated, use addStampText(), addStampImage() or addStampPdf() instead.<br />T
 > See: [https://gotenberg.dev/docs/8.x/manipulate-pdfs/stamp-pdfs](https://gotenberg.dev/docs/8.x/manipulate-pdfs/stamp-pdfs)
 
 ### stamps(array \$stamps)
-Adds several stamps, applied in order. An empty list removes the stamps added with this method or the addStamp*() ones.<br />They cannot be combined with the deprecated stamp* methods.<br />A 'text' entry requires an 'expression', an 'image' or 'pdf' entry requires a 'file'.<br /><br />The 'options' key is deprecated since 1.5 and will be replaced in 2.0.<br />
+Adds several stamps, applied in order. An empty list removes the stamps added with this method or the addStamp*() ones.<br />They cannot be combined with the deprecated stamp* methods.<br />A 'text' entry requires an 'expression', an 'image' or 'pdf' entry requires a 'file'.<br />
 
 > [!TIP]
 > See: [https://gotenberg.dev/docs/8.x/manipulate-pdfs/stamp-pdfs#multiple-stamps](https://gotenberg.dev/docs/8.x/manipulate-pdfs/stamp-pdfs#multiple-stamps)

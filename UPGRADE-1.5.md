@@ -98,9 +98,6 @@ sent to Gotenberg is unchanged. All of them will be removed in 2.0.
   * `firstPageOnLeft()` and the `first_page_on_left` configuration key.
   * `nativePdfFormats()`, `facturxVersion()` and the `native_pdf_formats` and `facturx_version` configuration keys.
   * `FacturXPdfFormat::Pdf3a` and `FacturXPdfFormat::Pdf3u`: use `FacturXPdfFormat::Pdf3b`, the default.
-  * The options of `addStampText()`, `addStampImage()`, `addStampPdf()`, `addWatermarkText()`, `addWatermarkImage()` and
-    `addWatermarkPdf()`, and the `options` key of `stamps` and `watermarks`: they have no replacement in 1.5,
-    2.0 will bring new ones. The methods themselves stay.
 
   ```diff
    sensiolabs_gotenberg:
